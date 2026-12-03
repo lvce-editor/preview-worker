@@ -21,7 +21,7 @@ test('loadStyleSheetsWithEditorOverride should use current css for style element
 test('loadStyleSheetsWithEditorOverride should skip link entries without href', async () => {
   const result = await LoadStyleSheetsWithEditorOverride.loadStyleSheetsWithEditorOverride(
     '/tmp/index.html',
-    [{ type: 'link' } as any],
+    [{ href: '', type: 'link' }],
     ['body { color: red; }'],
     true,
     true,

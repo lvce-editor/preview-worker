@@ -50,25 +50,72 @@ test('tokenizeHtml should handle script content containing less-than operator', 
   ])
 })
 
-test('tokenizeHtml should handle script content with multiple < operators', () => {
-  const tokens = getTokens('<script>for (let i = 0; i < 10; i++) { if (i < 5) {} }</script>')
-  const contentToken = tokens.find((t: Readonly<{ text: string; type: number }>) => t.type === HtmlTokenType.Content && t.text.includes('for'))
+test.each([
+  {
+    expected: 'for (let i = 0; i < 10; i++) { if (i < 5) {} }',
+    html: '<script>for (let i = 0; i < 10; i++) { if (i < 5) {} }</script>',
+    marker: 'for',
+    name: 'tokenizeHtml should handle script content with multiple < operators',
+  },
+  {
+    expected: 'if (a > b) {}',
+    html: '<script>if (a > b) {}</script>',
+    marker: 'if',
+    name: 'tokenizeHtml should handle script content with > operator',
+  },
+  {
+    expected: 'const html = `<div>hello</div>`',
+    html: '<script>const html = `<div>hello</div>`</script>',
+    marker: 'const',
+    name: 'tokenizeHtml should handle script content with template literals',
+  },
+  {
+    expected: `function test() {
+  if (a < b) {
+    return a;
+  }
+  return b;
+}`,
+    html: `<script>function test() {
+  if (a < b) {
+    return a;
+  }
+  return b;
+}</script>`,
+    marker: 'function',
+    name: 'tokenizeHtml should handle script with multiline content',
+  },
+  {
+    expected: 'document.body.innerHTML = "<p>Hello</p>"',
+    html: `<script>document.body.innerHTML = "<p>Hello</p>"</script>`,
+    marker: 'document',
+    name: 'tokenizeHtml should handle script with HTML-like strings',
+  },
+  { expected: 'var x = 1;', html: '<script>var x = 1;', marker: 'var', name: 'tokenizeHtml should handle script with no closing tag' },
+  { expected: 'var x = 1;', html: '<SCRIPT>var x = 1;</SCRIPT>', marker: 'var', name: 'tokenizeHtml should handle case-insensitive script tag' },
+  {
+    expected: 'const fn = (a) => a < 10 ? a : 10',
+    html: `<script>const fn = (a) => a < 10 ? a : 10</script>`,
+    marker: '=>',
+    name: 'tokenizeHtml should handle script with arrow functions',
+  },
+  {
+    expected: 'const re = /<div>/g',
+    html: `<script>const re = /<div>/g</script>`,
+    marker: 'const re',
+    name: 'tokenizeHtml should handle script with regex containing angle brackets',
+  },
+  {
+    expected: 'const arr = new Array<number>(10)',
+    html: `<script>const arr = new Array<number>(10)</script>`,
+    marker: 'Array',
+    name: 'tokenizeHtml should handle script with generics-like syntax',
+  },
+] as const)('$name', ({ expected, html, marker }) => {
+  const tokens = getTokens(html)
+  const contentToken = tokens.find((token) => token.type === HtmlTokenType.Content && token.text.includes(marker))
   expect(contentToken).toBeDefined()
-  expect(contentToken!.text).toBe('for (let i = 0; i < 10; i++) { if (i < 5) {} }')
-})
-
-test('tokenizeHtml should handle script content with > operator', () => {
-  const tokens = getTokens('<script>if (a > b) {}</script>')
-  const contentToken = tokens.find((t: Readonly<{ text: string; type: number }>) => t.type === HtmlTokenType.Content && t.text.includes('if'))
-  expect(contentToken).toBeDefined()
-  expect(contentToken!.text).toBe('if (a > b) {}')
-})
-
-test('tokenizeHtml should handle script content with template literals', () => {
-  const tokens = getTokens('<script>const html = `<div>hello</div>`</script>')
-  const contentToken = tokens.find((t: Readonly<{ text: string; type: number }>) => t.type === HtmlTokenType.Content && t.text.includes('const'))
-  expect(contentToken).toBeDefined()
-  expect(contentToken!.text).toBe('const html = `<div>hello</div>`')
+  expect(contentToken!.text).toBe(expected)
 })
 
 test('tokenizeHtml should handle script with attributes', () => {
@@ -97,27 +144,6 @@ test('tokenizeHtml should handle multiple script tags', () => {
   expect(contentTokens).toHaveLength(2)
   expect(contentTokens[0].text).toBe('var a = 1;')
   expect(contentTokens[1].text).toBe('var b = 2;')
-})
-
-test('tokenizeHtml should handle script with multiline content', () => {
-  const js = `function test() {
-  if (a < b) {
-    return a;
-  }
-  return b;
-}`
-  const tokens = getTokens(`<script>${js}</script>`)
-  const contentToken = tokens.find((t: Readonly<{ text: string; type: number }>) => t.type === HtmlTokenType.Content && t.text.includes('function'))
-  expect(contentToken).toBeDefined()
-  expect(contentToken!.text).toBe(js)
-})
-
-test('tokenizeHtml should handle script with HTML-like strings', () => {
-  const js = 'document.body.innerHTML = "<p>Hello</p>"'
-  const tokens = getTokens(`<script>${js}</script>`)
-  const contentToken = tokens.find((t: Readonly<{ text: string; type: number }>) => t.type === HtmlTokenType.Content && t.text.includes('document'))
-  expect(contentToken).toBeDefined()
-  expect(contentToken!.text).toBe(js)
 })
 
 // Style tag raw text handling (similar to script)
@@ -151,19 +177,6 @@ test('tokenizeHtml should handle empty style tag', () => {
 })
 
 // Edge cases
-test('tokenizeHtml should handle script with no closing tag', () => {
-  const tokens = getTokens('<script>var x = 1;')
-  const contentToken = tokens.find((t: Readonly<{ text: string; type: number }>) => t.type === HtmlTokenType.Content && t.text.includes('var'))
-  expect(contentToken).toBeDefined()
-  expect(contentToken!.text).toBe('var x = 1;')
-})
-
-test('tokenizeHtml should handle case-insensitive script tag', () => {
-  const tokens = getTokens('<SCRIPT>var x = 1;</SCRIPT>')
-  const contentToken = tokens.find((t: Readonly<{ text: string; type: number }>) => t.type === HtmlTokenType.Content && t.text.includes('var'))
-  expect(contentToken).toBeDefined()
-  expect(contentToken!.text).toBe('var x = 1;')
-})
 
 test('tokenizeHtml should still tokenize normal html correctly', () => {
   const tokens = getTokens('<div>hello</div>')
@@ -221,36 +234,12 @@ test('tokenizeHtml should handle script between other elements', () => {
   expect(contentTokens.map((t: Readonly<{ text: string; type: number }>) => t.text)).toEqual(['before', 'if (a < b) {}', 'after'])
 })
 
-test('tokenizeHtml should handle script with arrow functions', () => {
-  const js = 'const fn = (a) => a < 10 ? a : 10'
-  const tokens = getTokens(`<script>${js}</script>`)
-  const contentToken = tokens.find((t: Readonly<{ text: string; type: number }>) => t.type === HtmlTokenType.Content && t.text.includes('=>'))
-  expect(contentToken).toBeDefined()
-  expect(contentToken!.text).toBe(js)
-})
-
-test('tokenizeHtml should handle script with regex containing angle brackets', () => {
-  const js = 'const re = /<div>/g'
-  const tokens = getTokens(`<script>${js}</script>`)
-  const contentToken = tokens.find((t: Readonly<{ text: string; type: number }>) => t.type === HtmlTokenType.Content && t.text.includes('const re'))
-  expect(contentToken).toBeDefined()
-  expect(contentToken!.text).toBe(js)
-})
-
 test('tokenizeHtml should handle script with JSX-like content', () => {
   const js = 'const el = React.createElement("div", null, "hello")'
   const tokens = getTokens(`<script>${js}</script>`)
   const contentToken = tokens.find(
     (t: Readonly<{ text: string; type: number }>) => t.type === HtmlTokenType.Content && t.text.includes('createElement'),
   )
-  expect(contentToken).toBeDefined()
-  expect(contentToken!.text).toBe(js)
-})
-
-test('tokenizeHtml should handle script with generics-like syntax', () => {
-  const js = 'const arr = new Array<number>(10)'
-  const tokens = getTokens(`<script>${js}</script>`)
-  const contentToken = tokens.find((t: Readonly<{ text: string; type: number }>) => t.type === HtmlTokenType.Content && t.text.includes('Array'))
   expect(contentToken).toBeDefined()
   expect(contentToken!.text).toBe(js)
 })

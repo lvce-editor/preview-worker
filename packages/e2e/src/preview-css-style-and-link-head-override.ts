@@ -1,11 +1,12 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
-export const name = 'preview.css-style-and-link-head-override'
+export const name = 'preview-css-style-and-link-head-override'
 
+// Skip reason: Requires the integrated preview and stylesheet fixture.
 export const skip = 1
-export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, Workspace }) => {
+export const test: Test = async ({ Command, expect, FileSystem, Locator, Main }) => {
   const tmpDir = await FileSystem.getTmpDir()
-  await Workspace.setPath(tmpDir)
+  await Command.execute('Workspace.setUri', tmpDir)
 
   const filePath = `${tmpDir}/preview-test-css-style-and-link-head-override.html`
   const cssPath = `${tmpDir}/preview-test-css-style-and-link-head-override.css`

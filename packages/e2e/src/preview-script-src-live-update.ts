@@ -1,28 +1,14 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
-export const name = 'preview.script-src-live-update'
+export const name = 'preview-script-src-live-update'
 
 const createScript = (branches: number): string => {
   return `document.getElementById('status').setAttribute('data-branches', '${branches}')`
 }
 
-const waitForAttribute = async (expect: any, locator: any, value: string): Promise<void> => {
-  let lastError: unknown
-  for (let i = 0; i < 40; i++) {
-    try {
-      await expect(locator).toHaveAttribute('data-branches', value)
-      return
-    } catch (error) {
-      lastError = error
-      await new Promise((resolve) => setTimeout(resolve, 50))
-    }
-  }
-  throw lastError
-}
-
-export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator, Main, Workspace }) => {
+export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator, Main }) => {
   const tmpDir = await FileSystem.getTmpDir()
-  await Workspace.setPath(tmpDir)
+  await Command.execute('Workspace.setUri', tmpDir)
 
   const htmlPath = `${tmpDir}/preview-script-src-live-update.html`
   const scriptPath = `${tmpDir}/preview-script-src-live-update.js`
@@ -49,5 +35,5 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator,
   }
   await Editor.setText(createScript(1023))
 
-  await waitForAttribute(expect, status, '1023')
+  await expect(status).toHaveAttribute('data-branches', '1023')
 }

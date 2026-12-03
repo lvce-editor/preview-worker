@@ -3,6 +3,7 @@ import { RendererWorker } from '@lvce-editor/rpc-registry'
 import type { PreviewState } from '../src/parts/PreviewState/PreviewState.ts'
 import { createDefaultState } from '../src/parts/CreateDefaultState/CreateDefaultState.ts'
 import { handleFileEdited } from '../src/parts/HandleFileEdited/HandleFileEdited.ts'
+import { createSandboxRpcMock } from '../test-fixtures/CreateSandboxRpcMock.ts'
 
 test('handleFileEdited should return a PreviewState with updated content', async () => {
   const state: PreviewState = {
@@ -93,10 +94,10 @@ test('handleFileEdited should execute scripts once through the supported sandbox
   using _rendererRpc = RendererWorker.registerMockRpc({
     'FileSystem.readFile': () => content,
   })
-  const invocations: readonly any[][] = []
+  const invocations: readonly unknown[][] = []
   const sandboxRpc = {
-    invoke: async (...parameters: readonly any[]): Promise<any> => {
-      ;(invocations as any[]).push(parameters)
+    invoke: async (...parameters: readonly unknown[]): Promise<unknown> => {
+      ;(invocations as unknown[]).push(parameters)
       if (parameters[0] === 'SandBox.getSerializedDom') {
         return {
           css: [],
@@ -109,7 +110,7 @@ test('handleFileEdited should execute scripts once through the supported sandbox
   const state: PreviewState = {
     ...createDefaultState(),
     height: 480,
-    sandboxRpc: sandboxRpc as any,
+    sandboxRpc: createSandboxRpcMock(sandboxRpc),
     uid: 91,
     uri: '/tmp/index.html',
     width: 640,

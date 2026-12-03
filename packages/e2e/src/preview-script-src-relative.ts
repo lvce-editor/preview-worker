@@ -1,12 +1,13 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
-export const name = 'preview.script-src-relative'
+export const name = 'preview-script-src-relative'
 
+// Skip reason: Requires the integrated HTML preview fixture.
 export const skip = 1
 
-export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, Workspace }) => {
+export const test: Test = async ({ Command, expect, FileSystem, Locator, Main }) => {
   const tmpDir = await FileSystem.getTmpDir()
-  await Workspace.setPath(tmpDir)
+  await Command.execute('Workspace.setUri', tmpDir)
 
   const htmlPath = `${tmpDir}/preview-test-script-src-relative.html`
   const scriptPath = `${tmpDir}/preview-test-script-src-relative.js`

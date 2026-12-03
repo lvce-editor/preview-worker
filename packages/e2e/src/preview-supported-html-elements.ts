@@ -1,12 +1,13 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
-export const name = 'preview.supported-html-elements'
+export const name = 'preview-supported-html-elements'
 
+// Skip reason: Requires the integrated HTML preview fixture.
 export const skip = 1
 
-export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, Workspace }) => {
+export const test: Test = async ({ Command, expect, FileSystem, Locator, Main }) => {
   const tmpDir = await FileSystem.getTmpDir()
-  await Workspace.setPath(tmpDir)
+  await Command.execute('Workspace.setUri', tmpDir)
 
   const filePath = `${tmpDir}/preview-test-supported-elements.html`
   const html = `<!DOCTYPE html>
@@ -150,11 +151,16 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, W
   await expect(previewArea).toBeVisible()
 
   for (const selector of expectedSelectors) {
-    await expect(previewArea.locator(selector)).toHaveCount(1)
+    const targetLocator = previewArea.locator(selector)
+    await expect(targetLocator).toHaveCount(1)
   }
 
-  await expect(previewArea.locator('button#preview-button')).toContainText('Button')
-  await expect(previewArea.locator('input#preview-input')).toHaveValue('preview value')
-  await expect(previewArea.locator('textarea#preview-textarea')).toHaveValue('Textarea')
-  await expect(previewArea.locator('a#preview-a')).toContainText('Anchor')
+  const previewButton = previewArea.locator('button#preview-button')
+  await expect(previewButton).toContainText('Button')
+  const previewInput = previewArea.locator('input#preview-input')
+  await expect(previewInput).toHaveValue('preview value')
+  const previewTextarea = previewArea.locator('textarea#preview-textarea')
+  await expect(previewTextarea).toHaveValue('Textarea')
+  const previewA = previewArea.locator('a#preview-a')
+  await expect(previewA).toContainText('Anchor')
 }

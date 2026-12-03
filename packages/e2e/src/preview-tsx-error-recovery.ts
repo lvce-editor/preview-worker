@@ -1,26 +1,13 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
-export const name = 'preview.tsx-error-recovery'
+export const name = 'preview-tsx-error-recovery'
 
+// Skip reason: Requires the integrated preview’s JSX and TSX transformation fixture.
 export const skip = 1
 
-const waitForVisible = async (expect: any, locator: any): Promise<void> => {
-  let lastError: unknown
-  for (let i = 0; i < 40; i++) {
-    try {
-      await expect(locator).toBeVisible()
-      return
-    } catch (error) {
-      lastError = error
-      await new Promise((resolve) => setTimeout(resolve, 50))
-    }
-  }
-  throw lastError
-}
-
-export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator, Main, Workspace }) => {
+export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator, Main }) => {
   const tmpDir = await FileSystem.getTmpDir()
-  await Workspace.setPath(tmpDir)
+  await Command.execute('Workspace.setUri', tmpDir)
 
   const filePath = `${tmpDir}/preview-test-tsx-error-recovery-${Date.now()}.tsx`
   const invalidTsx = `export const NotComponent = () => <div id="tsx-valid">should not render</div>`
@@ -38,6 +25,6 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator,
 
   await Editor.setText(validTsx)
 
-  await waitForVisible(expect, validNode)
+  await expect(validNode).toBeVisible()
   await expect(validNode).toContainText('rendered after fix')
 }

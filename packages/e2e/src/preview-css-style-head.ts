@@ -1,10 +1,10 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
-export const name = 'preview.css-style-head'
+export const name = 'preview-css-style-head'
 
-export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, Workspace }) => {
+export const test: Test = async ({ Command, expect, FileSystem, Locator, Main }) => {
   const tmpDir = await FileSystem.getTmpDir()
-  await Workspace.setPath(tmpDir)
+  await Command.execute('Workspace.setUri', tmpDir)
 
   const filePath = `${tmpDir}/preview-test-css-style-head.html`
   const html = `<!DOCTYPE html>

@@ -6,14 +6,17 @@ export const resolveScriptUri = (documentUri: string, src: string): string => {
   if (!src || src.startsWith('#') || isBlockedScriptSrc(src)) {
     return ''
   }
-  try {
-    const baseUrl = toBaseUrl(documentUri)
-    const resolved = new URL(src, baseUrl)
-    if (resolved.protocol === 'file:' && !hasScheme(documentUri)) {
-      return decodeURIComponent(resolved.pathname)
-    }
-    return resolved.href
-  } catch {
+  const baseUrl = toBaseUrl(documentUri)
+  const resolved = URL.parse(src, baseUrl)
+  if (!resolved) {
     return ''
   }
+  if (resolved.protocol === 'file:' && !hasScheme(documentUri)) {
+    try {
+      return decodeURIComponent(resolved.pathname)
+    } catch {
+      return ''
+    }
+  }
+  return resolved.href
 }

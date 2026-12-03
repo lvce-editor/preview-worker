@@ -1,6 +1,6 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
-export const name = 'preview.inline-script-error-recovery'
+export const name = 'preview-inline-script-error-recovery'
 
 const createHtml = (script: string): string => `<!doctype html>
 <html><head><title>Document</title></head><body>
@@ -16,9 +16,9 @@ input.onchange = event => {
   document.body.style.background = event.target.value
 }`
 
-export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator, Main, Workspace }) => {
+export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator, Main }) => {
   const tmpDir = await FileSystem.getTmpDir()
-  await Workspace.setPath(tmpDir)
+  await Command.execute('Workspace.setUri', tmpDir)
   const filePath = `${tmpDir}/preview-inline-script.html`
   await FileSystem.writeFile(filePath, createHtml(script))
   await Main.openUri(filePath)
@@ -28,12 +28,14 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator,
 
   await Editor.setText(createHtml('const input ='))
   let hasSyntaxError = false
+  // eslint-disable-next-line e2e/no-manual-retry -- The test runner only polls DOM locators, while preview diagnostics are queried through a command.
   for (let i = 0; i < 40; i++) {
     const diagnostics = await Command.execute('Preview.getRuntimeDiagnostics')
     if (diagnostics.errorCount > 0) {
       hasSyntaxError = true
       break
     }
+    // eslint-disable-next-line e2e/no-timeouts -- Yield between diagnostic requests while the preview worker handles the edit.
     await new Promise((resolve) => setTimeout(resolve, 50))
   }
   if (!hasSyntaxError) {

@@ -1,12 +1,13 @@
 import { expect, jest, test } from '@jest/globals'
 import { createDefaultState } from '../src/parts/CreateDefaultState/CreateDefaultState.ts'
 import { handleChange } from '../src/parts/HandleChange/HandleChange.ts'
+import { createSandboxRpcMock } from '../test-fixtures/CreateSandboxRpcMock.ts'
 
 test('handleChange forwards the changed value to the sandbox', async () => {
-  const invoke = jest.fn(async (..._args: readonly any[]) => undefined)
+  const invoke = jest.fn(async (..._args: readonly unknown[]) => undefined)
   const state = {
     ...createDefaultState(),
-    sandboxRpc: { invoke } as any,
+    sandboxRpc: createSandboxRpcMock({ invoke }),
     uid: 7,
   }
 
@@ -17,10 +18,10 @@ test('handleChange forwards the changed value to the sandbox', async () => {
 })
 
 test('handleChange ignores events without an element id', async () => {
-  const invoke = jest.fn(async (..._args: readonly any[]) => undefined)
+  const invoke = jest.fn(async (..._args: readonly unknown[]) => undefined)
   const state = {
     ...createDefaultState(),
-    sandboxRpc: { invoke } as any,
+    sandboxRpc: createSandboxRpcMock({ invoke }),
   }
 
   const result = await handleChange(state, '', '#00ff00')

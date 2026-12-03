@@ -12,7 +12,7 @@ export const listen = async (): Promise<void> => {
 
   const editorRpc = await LazyTransferMessagePortRpcParent.create({
     commandMap: {},
-    send: (port: any) => RendererWorker.sendMessagePortToEditorWorker(port, 9112),
+    send: (port) => RendererWorker.sendMessagePortToEditorWorker(port, 9112),
   })
   EditorWorker.set(editorRpc)
 

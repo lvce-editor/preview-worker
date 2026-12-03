@@ -32,8 +32,7 @@ test('create should store configured feature flags', async () => {
     loadJavaScript: false,
     loadStyleElements: false,
   })
-  const result = PreviewStates.get(uid)
-  const { newState } = result
+  const { newState } = PreviewStates.get(uid)
   const newStateTyped: PreviewState = newState
 
   expect(newStateTyped.uid).toBe(uid)

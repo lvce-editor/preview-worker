@@ -4,37 +4,403 @@ import { VirtualDomElements, text } from '@lvce-editor/virtual-dom-worker'
 import { parseHtml, parseHtmlDom } from '../src/parts/ParseHtml/ParseHtml.ts'
 
 // Basic HTML parsing tests
-test('parseHtml should parse empty string', () => {
-  const expectedArray: typeof result = []
-  const result = parseHtmlDom('', [])
-  expect(result).toEqual(expectedArray)
-})
-
-test('parseHtml should parse <!DOCTYPE html> and ignore it', () => {
-  const expectedArray = [{ childCount: 0, type: VirtualDomElements.Div }]
-  const result = parseHtmlDom('<!DOCTYPE html><div></div>', [])
-  expect(result).toEqual(expectedArray)
-})
-
-test('parseHtml should parse DOCTYPE with content after it', () => {
-  const expectedArray = [
-    { childCount: 1, type: VirtualDomElements.Div },
-    { childCount: 0, text: 'Hello', type: VirtualDomElements.Text },
-  ]
-  const result = parseHtmlDom('<!DOCTYPE html><div>Hello</div>', [])
-  expect(result).toEqual(expectedArray)
-})
-
-test('parseHtml should parse simple div tag', () => {
-  const expectedArray = [{ childCount: 0, type: VirtualDomElements.Div }]
-  const result = parseHtmlDom('<div></div>', [])
-  expect(result).toEqual(expectedArray)
-})
-
-test('parseHtml should parse simple span tag', () => {
-  const expectedArray = [{ childCount: 0, type: VirtualDomElements.Span }]
-  const result = parseHtmlDom('<span></span>', [])
-  expect(result).toEqual(expectedArray)
+test.each([
+  { args: ['', []], expected: [], name: 'parseHtml should parse empty string' },
+  {
+    args: ['<!DOCTYPE html><div></div>', []],
+    expected: [{ childCount: 0, type: VirtualDomElements.Div }],
+    name: 'parseHtml should parse <!DOCTYPE html> and ignore it',
+  },
+  {
+    args: ['<!DOCTYPE html><div>Hello</div>', []],
+    expected: [
+      { childCount: 1, type: VirtualDomElements.Div },
+      { childCount: 0, text: 'Hello', type: VirtualDomElements.Text },
+    ],
+    name: 'parseHtml should parse DOCTYPE with content after it',
+  },
+  { args: ['<div></div>', []], expected: [{ childCount: 0, type: VirtualDomElements.Div }], name: 'parseHtml should parse simple div tag' },
+  { args: ['<span></span>', []], expected: [{ childCount: 0, type: VirtualDomElements.Span }], name: 'parseHtml should parse simple span tag' },
+  { args: ['<p></p>', []], expected: [{ childCount: 0, type: VirtualDomElements.P }], name: 'parseHtml should parse paragraph tag' },
+  { args: ['Hello World', []], expected: [text('Hello World')], name: 'parseHtml should parse text content' },
+  {
+    args: ['<div>Hello</div>', []],
+    expected: [{ childCount: 1, type: VirtualDomElements.Div }, text('Hello')],
+    name: 'parseHtml should parse text inside div',
+  },
+  {
+    args: ['<div>Hello</div><div>World</div>', []],
+    expected: [{ childCount: 1, type: VirtualDomElements.Div }, text('Hello'), { childCount: 1, type: VirtualDomElements.Div }, text('World')],
+    name: 'parseHtml should parse multiple text nodes',
+  },
+  {
+    args: ['<div><span></span></div>', []],
+    expected: [
+      { childCount: 1, type: VirtualDomElements.Div },
+      { childCount: 0, type: VirtualDomElements.Span },
+    ],
+    name: 'parseHtml should parse nested tags',
+  },
+  {
+    args: ['<div><p><span></span></p></div>', []],
+    expected: [
+      { childCount: 1, type: VirtualDomElements.Div },
+      { childCount: 1, type: VirtualDomElements.P },
+      { childCount: 0, type: VirtualDomElements.Span },
+    ],
+    name: 'parseHtml should parse deeply nested tags',
+  },
+  {
+    args: ['<div><div><div></div></div></div>', []],
+    expected: [
+      { childCount: 1, type: VirtualDomElements.Div },
+      { childCount: 1, type: VirtualDomElements.Div },
+      { childCount: 0, type: VirtualDomElements.Div },
+    ],
+    name: 'parseHtml should handle multiple levels of nesting',
+  },
+  {
+    args: ['<div data-id="123"></div>', ['data-id']],
+    expected: [{ childCount: 0, 'data-id': '123', type: VirtualDomElements.Div }],
+    name: 'parseHtml should allow specified attributes',
+  },
+  {
+    args: ['<div onclick="alert()"></div>', []],
+    expected: [{ childCount: 0, type: VirtualDomElements.Div }],
+    name: 'parseHtml should not allow unspecified attributes',
+  },
+  {
+    args: ['<div data-id="123" title="test"></div>', ['data-id', 'title']],
+    expected: [{ childCount: 0, 'data-id': '123', title: 'test', type: VirtualDomElements.Div }],
+    name: 'parseHtml should allow multiple attributes when specified',
+  },
+  {
+    args: ["<div id='greeting' class='message'></div>", ['id', 'class']],
+    expected: [{ childCount: 0, className: 'message', id: 'greeting', type: VirtualDomElements.Div }],
+    name: 'parseHtml should allow single quoted attributes',
+  },
+  {
+    args: ['<div data-id="123" onclick="alert()"></div>', ['data-id']],
+    expected: [{ childCount: 0, 'data-id': '123', type: VirtualDomElements.Div }],
+    name: 'parseHtml should allow only specified attributes from multiple',
+  },
+  {
+    args: ['<div class="container"></div>', ['class']],
+    expected: [{ childCount: 0, className: 'container', type: VirtualDomElements.Div }],
+    name: 'parseHtml should convert class attribute to className',
+  },
+  {
+    args: ['<div class="container primary active"></div>', ['class']],
+    expected: [{ childCount: 0, className: 'container primary active', type: VirtualDomElements.Div }],
+    name: 'parseHtml should convert class with multiple values',
+  },
+  {
+    args: ['<div class="outer"><span class="inner"></span></div>', ['class']],
+    expected: [
+      { childCount: 1, className: 'outer', type: VirtualDomElements.Div },
+      { childCount: 0, className: 'inner', type: VirtualDomElements.Span },
+    ],
+    name: 'parseHtml should convert class on nested elements',
+  },
+  {
+    args: ['<input type="text">', []],
+    expected: [{ childCount: 0, inputType: 'text', type: VirtualDomElements.Input }],
+    name: 'parseHtml should include type converted to inputType by default',
+  },
+  {
+    args: ['<input type="password" id="myInput">', ['type', 'id']],
+    expected: [{ childCount: 0, id: 'myInput', inputType: 'password', type: VirtualDomElements.Input }],
+    name: 'parseHtml should convert type with other attributes',
+  },
+  { args: ['<br>', []], expected: [{ childCount: 0, type: VirtualDomElements.Br }], name: 'parseHtml should parse self-closing br tag' },
+  { args: ['<img>', []], expected: [{ childCount: 0, type: VirtualDomElements.Img }], name: 'parseHtml should parse self-closing img tag' },
+  { args: ['<hr>', []], expected: [{ childCount: 0, type: VirtualDomElements.Hr }], name: 'parseHtml should parse self-closing hr tag' },
+  { args: ['<input>', []], expected: [{ childCount: 0, type: VirtualDomElements.Input }], name: 'parseHtml should parse self-closing input tag' },
+  {
+    args: ['<img src="test.jpg">', ['src']],
+    expected: [{ childCount: 0, src: 'test.jpg', type: VirtualDomElements.Img }],
+    name: 'parseHtml should handle attributes on self-closing tags',
+  },
+  {
+    args: ['<div></div><span></span><p></p>', []],
+    expected: [
+      { childCount: 0, type: VirtualDomElements.Div },
+      { childCount: 0, type: VirtualDomElements.Span },
+      { childCount: 0, type: VirtualDomElements.P },
+    ],
+    name: 'parseHtml should parse multiple sibling elements',
+  },
+  {
+    args: ['<div>First</div><div>Second</div>', []],
+    expected: [{ childCount: 1, type: VirtualDomElements.Div }, text('First'), { childCount: 1, type: VirtualDomElements.Div }, text('Second')],
+    name: 'parseHtml should parse multiple divs with content',
+  },
+  {
+    args: ['<ul><li>Item 1</li><li>Item 2</li></ul>', []],
+    expected: [
+      { childCount: 2, type: VirtualDomElements.Ul },
+      { childCount: 1, type: VirtualDomElements.Li },
+      text('Item 1'),
+      { childCount: 1, type: VirtualDomElements.Li },
+      text('Item 2'),
+    ],
+    name: 'parseHtml should parse list structure',
+  },
+  {
+    args: ['<table><tr><td>Cell</td></tr></table>', []],
+    expected: [
+      { childCount: 1, type: VirtualDomElements.Table },
+      { childCount: 1, type: VirtualDomElements.Tr },
+      { childCount: 1, type: VirtualDomElements.Td },
+      text('Cell'),
+    ],
+    name: 'parseHtml should parse table structure',
+  },
+  {
+    args: ['<h1>Title</h1>', []],
+    expected: [{ childCount: 1, type: VirtualDomElements.H1 }, text('Title')],
+    name: 'parseHtml should parse heading with content',
+  },
+  {
+    args: ['<h1>H1</h1><h2>H2</h2><h3>H3</h3>', []],
+    expected: [
+      { childCount: 1, type: VirtualDomElements.H1 },
+      text('H1'),
+      { childCount: 1, type: VirtualDomElements.H2 },
+      text('H2'),
+      { childCount: 1, type: VirtualDomElements.H3 },
+      text('H3'),
+    ],
+    name: 'parseHtml should parse multiple heading levels',
+  },
+  {
+    args: ['<h1>hello world</h1>', []],
+    expected: [{ childCount: 1, type: VirtualDomElements.H1 }, text('hello world')],
+    name: 'parseHtml should parse h1 with hello world content',
+  },
+  {
+    args: ['<h2>this is live updating html</h2>', []],
+    expected: [{ childCount: 1, type: VirtualDomElements.H2 }, text('this is live updating html')],
+    name: 'parseHtml should parse h2 with live updating html content',
+  },
+  {
+    args: ['<h1>hello world</h1>\n<h2>this is live updating html</h2>', []],
+    expected: [
+      { childCount: 1, type: VirtualDomElements.H1 },
+      text('hello world'),
+      text('\n'),
+      { childCount: 1, type: VirtualDomElements.H2 },
+      text('this is live updating html'),
+    ],
+    name: 'parseHtml should parse combined h1 and h2 elements',
+  },
+  {
+    args: ['<form><input><button>Submit</button></form>', []],
+    expected: [
+      { childCount: 2, type: VirtualDomElements.Div },
+      { childCount: 0, type: VirtualDomElements.Input },
+      { childCount: 1, type: VirtualDomElements.Button },
+      text('Submit'),
+    ],
+    name: 'parseHtml should parse form structure',
+  },
+  {
+    args: ['<div>Hello   World</div>', []],
+    expected: [{ childCount: 1, type: VirtualDomElements.Div }, text('Hello   World')],
+    name: 'parseHtml should handle text with spaces',
+  },
+  {
+    args: ['<div>Line1\nLine2</div>', []],
+    expected: [{ childCount: 1, type: VirtualDomElements.Div }, text('Line1\nLine2')],
+    name: 'parseHtml should handle text with newlines',
+  },
+  {
+    args: ['<div>Text\twith\ttabs</div>', []],
+    expected: [{ childCount: 1, type: VirtualDomElements.Div }, text('Text\twith\ttabs')],
+    name: 'parseHtml should handle text with tabs',
+  },
+  {
+    args: ['<a href="https://example.com" target="_blank" rel="noopener noreferrer">Link</a>', ['href', 'target', 'rel']],
+    expected: [
+      {
+        childCount: 1,
+        href: 'https://example.com',
+        rel: 'noopener noreferrer',
+        target: '_blank',
+        type: VirtualDomElements.A,
+      },
+      text('Link'),
+    ],
+    name: 'parseHtml should parse anchor tag',
+  },
+  { args: ['<article></article>', []], expected: [{ childCount: 0, type: VirtualDomElements.Article }], name: 'parseHtml should parse article tag' },
+  { args: ['<aside></aside>', []], expected: [{ childCount: 0, type: VirtualDomElements.Aside }], name: 'parseHtml should parse aside tag' },
+  {
+    args: ['<button>Click</button>', []],
+    expected: [{ childCount: 1, type: VirtualDomElements.Button }, text('Click')],
+    name: 'parseHtml should parse button tag',
+  },
+  { args: ['<header></header>', []], expected: [{ childCount: 0, type: VirtualDomElements.Header }], name: 'parseHtml should parse header tag' },
+  { args: ['<footer></footer>', []], expected: [{ childCount: 0, type: VirtualDomElements.Footer }], name: 'parseHtml should parse footer tag' },
+  { args: ['<main></main>', []], expected: [{ childCount: 0, type: VirtualDomElements.Div }], name: 'parseHtml should parse main tag' },
+  { args: ['<nav></nav>', []], expected: [{ childCount: 0, type: VirtualDomElements.Nav }], name: 'parseHtml should parse nav tag' },
+  { args: ['<section></section>', []], expected: [{ childCount: 0, type: VirtualDomElements.Section }], name: 'parseHtml should parse section tag' },
+  {
+    args: ['<strong>Bold</strong>', []],
+    expected: [
+      { childCount: 1, type: VirtualDomElements.Strong },
+      { childCount: 0, text: 'Bold', type: VirtualDomElements.Text },
+    ],
+    name: 'parseHtml should parse strong tag',
+  },
+  {
+    args: ['<em>Italic</em>', []],
+    expected: [
+      { childCount: 1, type: VirtualDomElements.Em },
+      { childCount: 0, text: 'Italic', type: VirtualDomElements.Text },
+    ],
+    name: 'parseHtml should parse em tag',
+  },
+  {
+    args: ['<code>const x = 1;</code>', []],
+    expected: [
+      { childCount: 1, type: VirtualDomElements.Code },
+      { childCount: 0, text: 'const x = 1;', type: VirtualDomElements.Text },
+    ],
+    name: 'parseHtml should parse code tag',
+  },
+  {
+    args: ['<pre>Preformatted</pre>', []],
+    expected: [
+      { childCount: 1, type: VirtualDomElements.Pre },
+      { childCount: 0, text: 'Preformatted', type: VirtualDomElements.Text },
+    ],
+    name: 'parseHtml should parse pre tag',
+  },
+  {
+    args: ['Text<div>Inside</div>More text', []],
+    expected: [
+      { childCount: 0, text: 'Text', type: VirtualDomElements.Text },
+      { childCount: 1, type: VirtualDomElements.Div },
+      { childCount: 0, text: 'Inside', type: VirtualDomElements.Text },
+      { childCount: 0, text: 'More text', type: VirtualDomElements.Text },
+    ],
+    name: 'parseHtml should parse mixed text and elements',
+  },
+  {
+    args: ['<div><span>text</span></div>', []],
+    expected: [
+      { childCount: 1, type: VirtualDomElements.Div },
+      { childCount: 1, type: VirtualDomElements.Span },
+      { childCount: 0, text: 'text', type: VirtualDomElements.Text },
+    ],
+    name: 'parseHtml should parse inline and block elements',
+  },
+  { args: ['<DIV></DIV>', []], expected: [{ childCount: 0, type: VirtualDomElements.Div }], name: 'parseHtml should handle tag case insensitivity' },
+  {
+    args: ['<div>  </div>', []],
+    expected: [
+      { childCount: 1, type: VirtualDomElements.Div },
+      { childCount: 0, text: '  ', type: VirtualDomElements.Text },
+    ],
+    name: 'parseHtml should handle whitespace between tags',
+  },
+  {
+    args: ['<br><hr><br>', []],
+    expected: [
+      { childCount: 0, type: VirtualDomElements.Br },
+      { childCount: 0, type: VirtualDomElements.Hr },
+      { childCount: 0, type: VirtualDomElements.Br },
+    ],
+    name: 'parseHtml should handle consecutive self-closing tags',
+  },
+  {
+    args: ['<div id="test" class="cls"></div>', []],
+    expected: [{ childCount: 0, className: 'cls', id: 'test', type: VirtualDomElements.Div }],
+    name: 'parseHtml should handle empty allowedAttributes array with default common attributes',
+  },
+  {
+    args: ['<div data-first="1" data-second="2" data-third="3"></div>', ['data-first', 'data-second', 'data-third']],
+    expected: [{ childCount: 0, 'data-first': '1', 'data-second': '2', 'data-third': '3', type: VirtualDomElements.Div }],
+    name: 'parseHtml should preserve attribute order when multiple allowed',
+  },
+  {
+    args: ['<div><span></span><span></span></div>', []],
+    expected: [
+      { childCount: 2, type: VirtualDomElements.Div },
+      { childCount: 0, type: VirtualDomElements.Span },
+      { childCount: 0, type: VirtualDomElements.Span },
+    ],
+    name: 'parseHtml should maintain childCount property',
+  },
+  {
+    args: ['<div data-user-id="42" data-role="admin"></div>', ['data-user-id', 'data-role']],
+    expected: [{ childCount: 0, 'data-role': 'admin', 'data-user-id': '42', type: VirtualDomElements.Div }],
+    name: 'parseHtml should handle data attributes',
+  },
+  {
+    args: ['<div aria-label="Close" aria-hidden="true"></div>', ['aria-label', 'aria-hidden']],
+    expected: [{ 'aria-hidden': 'true', 'aria-label': 'Close', childCount: 0, type: VirtualDomElements.Div }],
+    name: 'parseHtml should handle aria attributes',
+  },
+  {
+    args: ['<div style="color: red;"></div>', ['style']],
+    expected: [{ childCount: 0, style: 'color: red;', type: VirtualDomElements.Div }],
+    name: 'parseHtml should parse style attributes when allowed',
+  },
+  {
+    args: ['<div style="color: red;"></div>', []],
+    expected: [{ childCount: 0, style: 'color: red;', type: VirtualDomElements.Div }],
+    name: 'parseHtml should parse style attributes by default',
+  },
+  {
+    args: ['<button disabled>test button</button>', ['disabled']],
+    expected: [
+      { childCount: 1, disabled: 'disabled', type: VirtualDomElements.Button },
+      { childCount: 0, text: 'test button', type: VirtualDomElements.Text },
+    ],
+    name: 'parseHtml should parse button with disabled attribute',
+  },
+  {
+    args: ['<button disabled=false>button</button>', ['disabled']],
+    expected: [
+      { childCount: 1, disabled: 'false', type: VirtualDomElements.Button },
+      { childCount: 0, text: 'button', type: VirtualDomElements.Text },
+    ],
+    name: 'parseHtml should parse button with disabled=false attribute',
+  },
+  {
+    args: ['<html><div>Hello</div></html>', []],
+    expected: [{ childCount: 1, type: VirtualDomElements.Div }, text('Hello')],
+    name: 'parseHtml should skip html tag but process children',
+  },
+  {
+    args: ['<meta charset="utf-8"><div>Content</div>', ['charset']],
+    expected: [{ childCount: 1, type: VirtualDomElements.Div }, text('Content')],
+    name: 'parseHtml should completely skip meta tags',
+  },
+  {
+    args: ['<title>Page Title</title><div>Content</div>', []],
+    expected: [{ childCount: 1, type: VirtualDomElements.Div }, text('Content')],
+    name: 'parseHtml should completely skip title tags and content',
+  },
+  {
+    args: ['<body class="page">Hello</body>', []],
+    expected: [{ childCount: 1, className: 'Body page', type: VirtualDomElements.Div }, text('Hello')],
+    name: 'parseHtml should preserve user-provided body classes',
+  },
+  {
+    args: ['<html><div><span>Text</span></div></html>', []],
+    expected: [{ childCount: 1, type: VirtualDomElements.Div }, { childCount: 1, type: VirtualDomElements.Span }, text('Text')],
+    name: 'parseHtml should skip nested html tags',
+  },
+  {
+    args: ['<title>This is a long page title</title><div>Content</div>', []],
+    expected: [{ childCount: 1, type: VirtualDomElements.Div }, text('Content')],
+    name: 'parseHtml should handle title with multiple words',
+  },
+] as const)('$name', ({ args, expected }) => {
+  expect(parseHtmlDom(args[0], args[1])).toEqual(expected)
 })
 
 test('parseHtml should preserve inline SVG elements and attributes', () => {
@@ -50,12 +416,6 @@ test('parseHtml should preserve inline SVG elements and attributes', () => {
     { childCount: 0, d: 'M0 0 L10 10', type: VirtualDomElements.Path },
     { childCount: 0, cx: '5', cy: '5', r: '4', type: VirtualDomElements.Circle },
   ])
-})
-
-test('parseHtml should parse paragraph tag', () => {
-  const expectedArray = [{ childCount: 0, type: VirtualDomElements.P }]
-  const result = parseHtmlDom('<p></p>', [])
-  expect(result).toEqual(expectedArray)
 })
 
 test('parseHtml should preserve em and i elements, nesting, text and attributes', () => {
@@ -75,465 +435,30 @@ test('parseHtml should preserve em and i elements, nesting, text and attributes'
   ])
 })
 
-// Text content tests
-test('parseHtml should parse text content', () => {
-  const expectedArray = [text('Hello World')]
-  const result = parseHtmlDom('Hello World', [])
-  expect(result).toEqual(expectedArray)
-})
-
-test('parseHtml should parse text inside div', () => {
-  const expectedArray = [{ childCount: 1, type: VirtualDomElements.Div }, text('Hello')]
-  const result = parseHtmlDom('<div>Hello</div>', [])
-  expect(result).toEqual(expectedArray)
-})
-
-test('parseHtml should parse multiple text nodes', () => {
-  const result = parseHtmlDom('<div>Hello</div><div>World</div>', [])
-  const expectedArray = [
-    { childCount: 1, type: VirtualDomElements.Div },
-    text('Hello'),
-    { childCount: 1, type: VirtualDomElements.Div },
-    text('World'),
-  ]
-  expect(result).toEqual(expectedArray)
-})
-
-// Nested tags tests
-test('parseHtml should parse nested tags', () => {
-  const expectedArray = [
-    { childCount: 1, type: VirtualDomElements.Div },
-    { childCount: 0, type: VirtualDomElements.Span },
-  ]
-  const result = parseHtmlDom('<div><span></span></div>', [])
-  expect(result).toEqual(expectedArray)
-})
-
-test('parseHtml should parse deeply nested tags', () => {
-  const expectedArray = [
-    { childCount: 1, type: VirtualDomElements.Div },
-    { childCount: 1, type: VirtualDomElements.P },
-    { childCount: 0, type: VirtualDomElements.Span },
-  ]
-  const result = parseHtmlDom('<div><p><span></span></p></div>', [])
-  expect(result).toEqual(expectedArray)
-})
-
-test('parseHtml should handle multiple levels of nesting', () => {
-  const expectedArray = [
-    { childCount: 1, type: VirtualDomElements.Div },
-    { childCount: 1, type: VirtualDomElements.Div },
-    { childCount: 0, type: VirtualDomElements.Div },
-  ]
-  const result = parseHtmlDom('<div><div><div></div></div></div>', [])
-  expect(result).toEqual(expectedArray)
-})
-
-// Attributes tests
-test('parseHtml should allow specified attributes', () => {
-  const expectedArray = [{ childCount: 0, 'data-id': '123', type: VirtualDomElements.Div }]
-  const result = parseHtmlDom('<div data-id="123"></div>', ['data-id'])
-  expect(result).toEqual(expectedArray)
-})
-
-test('parseHtml should not allow unspecified attributes', () => {
-  const expectedArray = [{ childCount: 0, type: VirtualDomElements.Div }]
-  const result = parseHtmlDom('<div onclick="alert()"></div>', [])
-  expect(result).toEqual(expectedArray)
-})
-
-test('parseHtml should allow multiple attributes when specified', () => {
-  const expectedArray = [{ childCount: 0, 'data-id': '123', title: 'test', type: VirtualDomElements.Div }]
-  const result = parseHtmlDom('<div data-id="123" title="test"></div>', ['data-id', 'title'])
-  expect(result).toEqual(expectedArray)
-})
-
-test('parseHtml should allow single quoted attributes', () => {
-  const expectedArray = [{ childCount: 0, className: 'message', id: 'greeting', type: VirtualDomElements.Div }]
-  const result = parseHtmlDom("<div id='greeting' class='message'></div>", ['id', 'class'])
-  expect(result).toEqual(expectedArray)
-})
-
-test('parseHtml should allow only specified attributes from multiple', () => {
-  const expectedArray = [{ childCount: 0, 'data-id': '123', type: VirtualDomElements.Div }]
-  const result = parseHtmlDom('<div data-id="123" onclick="alert()"></div>', ['data-id'])
-  expect(result).toEqual(expectedArray)
-})
-
-// Class to className conversion tests
-test('parseHtml should convert class attribute to className', () => {
-  const expectedArray = [{ childCount: 0, className: 'container', type: VirtualDomElements.Div }]
-  const result = parseHtmlDom('<div class="container"></div>', ['class'])
-  expect(result).toEqual(expectedArray)
-})
-
-test('parseHtml should convert class with multiple values', () => {
-  const expectedArray = [{ childCount: 0, className: 'container primary active', type: VirtualDomElements.Div }]
-  const result = parseHtmlDom('<div class="container primary active"></div>', ['class'])
-  expect(result).toEqual(expectedArray)
-})
-
-test('parseHtml should convert class on nested elements', () => {
-  const expectedArray = [
-    { childCount: 1, className: 'outer', type: VirtualDomElements.Div },
-    { childCount: 0, className: 'inner', type: VirtualDomElements.Span },
-  ]
-  const result = parseHtmlDom('<div class="outer"><span class="inner"></span></div>', ['class'])
-  expect(result).toEqual(expectedArray)
-})
-
 // Type to inputType conversion tests
-test('parseHtml should convert type attribute to inputType', () => {
-  const expectedArray = [{ childCount: 0, inputType: 'text', type: VirtualDomElements.Input }]
-  const result = parseHtmlDom('<input type="text">', ['type'])
-  expect(result).toEqual(expectedArray)
-})
-
-test('parseHtml should convert type to inputType for number input', () => {
-  const expectedArray = [{ childCount: 0, inputType: 'number', type: VirtualDomElements.Input }]
-  const result = parseHtmlDom('<input type="number">', ['type'])
-  expect(result).toEqual(expectedArray)
-})
-
-test('parseHtml should convert type to inputType for email input', () => {
-  const expectedArray = [{ childCount: 0, inputType: 'email', type: VirtualDomElements.Input }]
-  const result = parseHtmlDom('<input type="email">', ['type'])
-  expect(result).toEqual(expectedArray)
-})
-
-test('parseHtml should convert type to inputType for checkbox input', () => {
-  const expectedArray = [{ childCount: 0, inputType: 'checkbox', type: VirtualDomElements.Input }]
-  const result = parseHtmlDom('<input type="checkbox">', ['type'])
-  expect(result).toEqual(expectedArray)
-})
-
-test('parseHtml should include type converted to inputType by default', () => {
-  const expectedArray = [{ childCount: 0, inputType: 'text', type: VirtualDomElements.Input }]
-  const result = parseHtmlDom('<input type="text">', [])
-  expect(result).toEqual(expectedArray)
-})
-
-test('parseHtml should convert type with other attributes', () => {
-  const expectedArray = [{ childCount: 0, id: 'myInput', inputType: 'password', type: VirtualDomElements.Input }]
-  const result = parseHtmlDom('<input type="password" id="myInput">', ['type', 'id'])
-  expect(result).toEqual(expectedArray)
-})
-
-// Self-closing tags tests
-test('parseHtml should parse self-closing br tag', () => {
-  const expectedArray = [{ childCount: 0, type: VirtualDomElements.Br }]
-  const result = parseHtmlDom('<br>', [])
-  expect(result).toEqual(expectedArray)
-})
-
-test('parseHtml should parse self-closing img tag', () => {
-  const expectedArray = [{ childCount: 0, type: VirtualDomElements.Img }]
-  const result = parseHtmlDom('<img>', [])
-  expect(result).toEqual(expectedArray)
-})
-
-test('parseHtml should parse self-closing hr tag', () => {
-  const expectedArray = [{ childCount: 0, type: VirtualDomElements.Hr }]
-  const result = parseHtmlDom('<hr>', [])
-  expect(result).toEqual(expectedArray)
-})
-
-test('parseHtml should parse self-closing input tag', () => {
-  const expectedArray = [{ childCount: 0, type: VirtualDomElements.Input }]
-  const result = parseHtmlDom('<input>', [])
-  expect(result).toEqual(expectedArray)
-})
-
-test('parseHtml should handle attributes on self-closing tags', () => {
-  const expectedArray = [{ childCount: 0, src: 'test.jpg', type: VirtualDomElements.Img }]
-  const result = parseHtmlDom('<img src="test.jpg">', ['src'])
-  expect(result).toEqual(expectedArray)
-})
-
-// Multiple elements tests
-test('parseHtml should parse multiple sibling elements', () => {
-  const expectedArray = [
-    { childCount: 0, type: VirtualDomElements.Div },
-    { childCount: 0, type: VirtualDomElements.Span },
-    { childCount: 0, type: VirtualDomElements.P },
-  ]
-  const result = parseHtmlDom('<div></div><span></span><p></p>', [])
-  expect(result).toEqual(expectedArray)
-})
-
-test('parseHtml should parse multiple divs with content', () => {
-  const expectedArray = [
-    { childCount: 1, type: VirtualDomElements.Div },
-    text('First'),
-    { childCount: 1, type: VirtualDomElements.Div },
-    text('Second'),
-  ]
-  const result = parseHtmlDom('<div>First</div><div>Second</div>', [])
-  expect(result).toEqual(expectedArray)
-})
-
-// Complex structures tests
-test('parseHtml should parse list structure', () => {
-  const expectedArray = [
-    { childCount: 2, type: VirtualDomElements.Ul },
-    { childCount: 1, type: VirtualDomElements.Li },
-    text('Item 1'),
-    { childCount: 1, type: VirtualDomElements.Li },
-    text('Item 2'),
-  ]
-  const result = parseHtmlDom('<ul><li>Item 1</li><li>Item 2</li></ul>', [])
-  expect(result).toEqual(expectedArray)
-})
-
-test('parseHtml should parse table structure', () => {
-  const expectedArray = [
-    { childCount: 1, type: VirtualDomElements.Table },
-    { childCount: 1, type: VirtualDomElements.Tr },
-    { childCount: 1, type: VirtualDomElements.Td },
-    text('Cell'),
-  ]
-  const result = parseHtmlDom('<table><tr><td>Cell</td></tr></table>', [])
-  expect(result).toEqual(expectedArray)
-})
-
-test('parseHtml should parse heading with content', () => {
-  const expectedArray = [{ childCount: 1, type: VirtualDomElements.H1 }, text('Title')]
-  const result = parseHtmlDom('<h1>Title</h1>', [])
-  expect(result).toEqual(expectedArray)
-})
-
-test('parseHtml should parse multiple heading levels', () => {
-  const expectedArray = [
-    { childCount: 1, type: VirtualDomElements.H1 },
-    text('H1'),
-    { childCount: 1, type: VirtualDomElements.H2 },
-    text('H2'),
-    { childCount: 1, type: VirtualDomElements.H3 },
-    text('H3'),
-  ]
-  const result = parseHtmlDom('<h1>H1</h1><h2>H2</h2><h3>H3</h3>', [])
-  expect(result).toEqual(expectedArray)
-})
-
-test('parseHtml should parse h1 with hello world content', () => {
-  const expectedArray = [{ childCount: 1, type: VirtualDomElements.H1 }, text('hello world')]
-  const result = parseHtmlDom('<h1>hello world</h1>', [])
-  expect(result).toEqual(expectedArray)
-})
-
-test('parseHtml should parse h2 with live updating html content', () => {
-  const expectedArray = [{ childCount: 1, type: VirtualDomElements.H2 }, text('this is live updating html')]
-  const result = parseHtmlDom('<h2>this is live updating html</h2>', [])
-  expect(result).toEqual(expectedArray)
-})
-
-test('parseHtml should parse combined h1 and h2 elements', () => {
-  const expectedArray = [
-    { childCount: 1, type: VirtualDomElements.H1 },
-    text('hello world'),
-    text('\n'),
-    { childCount: 1, type: VirtualDomElements.H2 },
-    text('this is live updating html'),
-  ]
-  const result = parseHtmlDom('<h1>hello world</h1>\n<h2>this is live updating html</h2>', [])
-  expect(result).toEqual(expectedArray)
-})
-
-test('parseHtml should parse form structure', () => {
-  const expectedArray = [
-    { childCount: 2, type: VirtualDomElements.Div },
-    { childCount: 0, type: VirtualDomElements.Input },
-    { childCount: 1, type: VirtualDomElements.Button },
-    text('Submit'),
-  ]
-  const result = parseHtmlDom('<form><input><button>Submit</button></form>', [])
-  expect(result).toEqual(expectedArray)
-})
-
-// Text with special characters tests
-test('parseHtml should handle text with spaces', () => {
-  const expectedArray = [{ childCount: 1, type: VirtualDomElements.Div }, text('Hello   World')]
-  const result = parseHtmlDom('<div>Hello   World</div>', [])
-  expect(result).toEqual(expectedArray)
-})
-
-test('parseHtml should handle text with newlines', () => {
-  const expectedArray = [{ childCount: 1, type: VirtualDomElements.Div }, text('Line1\nLine2')]
-  const result = parseHtmlDom('<div>Line1\nLine2</div>', [])
-  expect(result).toEqual(expectedArray)
-})
-
-test('parseHtml should handle text with tabs', () => {
-  const expectedArray = [{ childCount: 1, type: VirtualDomElements.Div }, text('Text\twith\ttabs')]
-  const result = parseHtmlDom('<div>Text\twith\ttabs</div>', [])
+test.each([
+  { name: 'parseHtml should convert type attribute to inputType', value: 'text', value2: '<input type="text">' },
+  { name: 'parseHtml should convert type to inputType for number input', value: 'number', value2: '<input type="number">' },
+  { name: 'parseHtml should convert type to inputType for email input', value: 'email', value2: '<input type="email">' },
+  { name: 'parseHtml should convert type to inputType for checkbox input', value: 'checkbox', value2: '<input type="checkbox">' },
+] as const)('$name', ({ value, value2 }) => {
+  const expectedArray = [{ childCount: 0, inputType: value, type: VirtualDomElements.Input }]
+  const result = parseHtmlDom(value2, ['type'])
   expect(result).toEqual(expectedArray)
 })
 
 // Element-specific tests
-test('parseHtml should parse anchor tag', () => {
-  const expectedArray = [
-    {
-      childCount: 1,
-      href: 'https://example.com',
-      rel: 'noopener noreferrer',
-      target: '_blank',
-      type: VirtualDomElements.A,
-    },
-    text('Link'),
-  ]
-  const result = parseHtmlDom('<a href="https://example.com" target="_blank" rel="noopener noreferrer">Link</a>', ['href', 'target', 'rel'])
-  expect(result).toEqual(expectedArray)
-})
-
-test('parseHtml should parse article tag', () => {
-  const expectedArray = [{ childCount: 0, type: VirtualDomElements.Article }]
-  const result = parseHtmlDom('<article></article>', [])
-  expect(result).toEqual(expectedArray)
-})
-
-test('parseHtml should parse aside tag', () => {
-  const expectedArray = [{ childCount: 0, type: VirtualDomElements.Aside }]
-  const result = parseHtmlDom('<aside></aside>', [])
-  expect(result).toEqual(expectedArray)
-})
-
-test('parseHtml should parse button tag', () => {
-  const expectedArray = [{ childCount: 1, type: VirtualDomElements.Button }, text('Click')]
-  const result = parseHtmlDom('<button>Click</button>', [])
-  expect(result).toEqual(expectedArray)
-})
-
-test('parseHtml should parse header tag', () => {
-  const expectedArray = [{ childCount: 0, type: VirtualDomElements.Header }]
-  const result = parseHtmlDom('<header></header>', [])
-  expect(result).toEqual(expectedArray)
-})
-
-test('parseHtml should parse footer tag', () => {
-  const expectedArray = [{ childCount: 0, type: VirtualDomElements.Footer }]
-  const result = parseHtmlDom('<footer></footer>', [])
-  expect(result).toEqual(expectedArray)
-})
-
-test('parseHtml should parse main tag', () => {
-  const expectedArray = [{ childCount: 0, type: VirtualDomElements.Div }]
-  const result = parseHtmlDom('<main></main>', [])
-  expect(result).toEqual(expectedArray)
-})
-
-test('parseHtml should parse nav tag', () => {
-  const expectedArray = [{ childCount: 0, type: VirtualDomElements.Nav }]
-  const result = parseHtmlDom('<nav></nav>', [])
-  expect(result).toEqual(expectedArray)
-})
-
-test('parseHtml should parse section tag', () => {
-  const expectedArray = [{ childCount: 0, type: VirtualDomElements.Section }]
-  const result = parseHtmlDom('<section></section>', [])
-  expect(result).toEqual(expectedArray)
-})
 
 // Text formatting tags
-test('parseHtml should parse strong tag', () => {
-  const expectedArray = [
-    { childCount: 1, type: VirtualDomElements.Strong },
-    { childCount: 0, text: 'Bold', type: VirtualDomElements.Text },
-  ]
-  const result = parseHtmlDom('<strong>Bold</strong>', [])
-  expect(result).toEqual(expectedArray)
-})
-
-test('parseHtml should parse em tag', () => {
-  const expectedArray = [
-    { childCount: 1, type: VirtualDomElements.Em },
-    { childCount: 0, text: 'Italic', type: VirtualDomElements.Text },
-  ]
-  const result = parseHtmlDom('<em>Italic</em>', [])
-  expect(result).toEqual(expectedArray)
-})
-
-test('parseHtml should parse code tag', () => {
-  const expectedArray = [
-    { childCount: 1, type: VirtualDomElements.Code },
-    { childCount: 0, text: 'const x = 1;', type: VirtualDomElements.Text },
-  ]
-  const result = parseHtmlDom('<code>const x = 1;</code>', [])
-  expect(result).toEqual(expectedArray)
-})
-
-test('parseHtml should parse pre tag', () => {
-  const expectedArray = [
-    { childCount: 1, type: VirtualDomElements.Pre },
-    { childCount: 0, text: 'Preformatted', type: VirtualDomElements.Text },
-  ]
-  const result = parseHtmlDom('<pre>Preformatted</pre>', [])
-  expect(result).toEqual(expectedArray)
-})
 
 // Mixed content tests
-test('parseHtml should parse mixed text and elements', () => {
-  const expectedArray = [
-    { childCount: 0, text: 'Text', type: VirtualDomElements.Text },
-    { childCount: 1, type: VirtualDomElements.Div },
-    { childCount: 0, text: 'Inside', type: VirtualDomElements.Text },
-    { childCount: 0, text: 'More text', type: VirtualDomElements.Text },
-  ]
-  const result = parseHtmlDom('Text<div>Inside</div>More text', [])
-  expect(result).toEqual(expectedArray)
-})
-
-test('parseHtml should parse inline and block elements', () => {
-  const expectedArray = [
-    { childCount: 1, type: VirtualDomElements.Div },
-    { childCount: 1, type: VirtualDomElements.Span },
-    { childCount: 0, text: 'text', type: VirtualDomElements.Text },
-  ]
-  const result = parseHtmlDom('<div><span>text</span></div>', [])
-  expect(result).toEqual(expectedArray)
-})
 
 // Edge cases
-test('parseHtml should handle tag case insensitivity', () => {
-  const expectedArray = [{ childCount: 0, type: VirtualDomElements.Div }]
-  const result = parseHtmlDom('<DIV></DIV>', [])
-  expect(result).toEqual(expectedArray)
-})
-
-test('parseHtml should handle whitespace between tags', () => {
-  const expectedArray = [
-    { childCount: 1, type: VirtualDomElements.Div },
-    { childCount: 0, text: '  ', type: VirtualDomElements.Text },
-  ]
-  const result = parseHtmlDom('<div>  </div>', [])
-  expect(result).toEqual(expectedArray)
-})
-
-test('parseHtml should handle consecutive self-closing tags', () => {
-  const expectedArray = [
-    { childCount: 0, type: VirtualDomElements.Br },
-    { childCount: 0, type: VirtualDomElements.Hr },
-    { childCount: 0, type: VirtualDomElements.Br },
-  ]
-  const result = parseHtmlDom('<br><hr><br>', [])
-  expect(result).toEqual(expectedArray)
-})
 
 test('parseHtml should ignore attributes not in allowedAttributes', () => {
   const expectedArray = [{ childCount: 0, 'data-valid': 'yes', type: VirtualDomElements.Div }]
   const allowedAttributes = ['data-valid']
   const result = parseHtmlDom('<div data-valid="yes" data-invalid="no"></div>', allowedAttributes)
-  expect(result).toEqual(expectedArray)
-})
-
-test('parseHtml should handle empty allowedAttributes array with default common attributes', () => {
-  const expectedArray = [{ childCount: 0, className: 'cls', id: 'test', type: VirtualDomElements.Div }]
-  const result = parseHtmlDom('<div id="test" class="cls"></div>', [])
-  expect(result).toEqual(expectedArray)
-})
-
-test('parseHtml should preserve attribute order when multiple allowed', () => {
-  const expectedArray = [{ childCount: 0, 'data-first': '1', 'data-second': '2', 'data-third': '3', type: VirtualDomElements.Div }]
-  const result = parseHtmlDom('<div data-first="1" data-second="2" data-third="3"></div>', ['data-first', 'data-second', 'data-third'])
   expect(result).toEqual(expectedArray)
 })
 
@@ -595,16 +520,6 @@ test('parseHtml should parse article with metadata', () => {
   expect(result).toEqual(expectedArray)
 })
 
-test('parseHtml should maintain childCount property', () => {
-  const expectedArray = [
-    { childCount: 2, type: VirtualDomElements.Div },
-    { childCount: 0, type: VirtualDomElements.Span },
-    { childCount: 0, type: VirtualDomElements.Span },
-  ]
-  const result = parseHtmlDom('<div><span></span><span></span></div>', [])
-  expect(result).toEqual(expectedArray)
-})
-
 test('parseHtml should handle void elements correctly', () => {
   const testCases: Array<[string, number]> = [
     ['<area>', VirtualDomElements.Div],
@@ -649,30 +564,6 @@ test('parseHtml should handle semantic HTML5 elements', () => {
   expect(result).toEqual(expectedArray)
 })
 
-test('parseHtml should handle data attributes', () => {
-  const expectedArray = [{ childCount: 0, 'data-role': 'admin', 'data-user-id': '42', type: VirtualDomElements.Div }]
-  const result = parseHtmlDom('<div data-user-id="42" data-role="admin"></div>', ['data-user-id', 'data-role'])
-  expect(result).toEqual(expectedArray)
-})
-
-test('parseHtml should handle aria attributes', () => {
-  const expectedArray = [{ 'aria-hidden': 'true', 'aria-label': 'Close', childCount: 0, type: VirtualDomElements.Div }]
-  const result = parseHtmlDom('<div aria-label="Close" aria-hidden="true"></div>', ['aria-label', 'aria-hidden'])
-  expect(result).toEqual(expectedArray)
-})
-
-test('parseHtml should parse style attributes when allowed', () => {
-  const expectedArray = [{ childCount: 0, style: 'color: red;', type: VirtualDomElements.Div }]
-  const result = parseHtmlDom('<div style="color: red;"></div>', ['style'])
-  expect(result).toEqual(expectedArray)
-})
-
-test('parseHtml should parse style attributes by default', () => {
-  const expectedArray = [{ childCount: 0, style: 'color: red;', type: VirtualDomElements.Div }]
-  const result = parseHtmlDom('<div style="color: red;"></div>', [])
-  expect(result).toEqual(expectedArray)
-})
-
 test('parseHtml should handle very long attribute values', () => {
   const longValue = 'x'.repeat(1000)
   const expectedArray = [{ childCount: 0, 'data-long': longValue, type: VirtualDomElements.Div }]
@@ -708,33 +599,12 @@ test('parseHtml should handle deeply nested structure', () => {
   const result = parseHtmlDom(html, [])
   expect(result).toEqual(expectedArrayItems)
 })
-test('parseHtml should parse button with disabled attribute', () => {
-  const expectedArray = [
-    { childCount: 1, disabled: 'disabled', type: VirtualDomElements.Button },
-    { childCount: 0, text: 'test button', type: VirtualDomElements.Text },
-  ]
-  const result = parseHtmlDom('<button disabled>test button</button>', ['disabled'])
-  expect(result).toEqual(expectedArray)
-})
 
-test('parseHtml should parse button with disabled=false attribute', () => {
-  const expectedArray = [
-    { childCount: 1, disabled: 'false', type: VirtualDomElements.Button },
-    { childCount: 0, text: 'button', type: VirtualDomElements.Text },
-  ]
-  const result = parseHtmlDom('<button disabled=false>button</button>', ['disabled'])
-  expect(result).toEqual(expectedArray)
-})
 // Tests for skipped tags (html, head, meta, title)
-test('parseHtml should skip html tag but process children', () => {
-  const expectedArray = [{ childCount: 1, type: VirtualDomElements.Div }, text('Hello')]
-  const result = parseHtmlDom('<html><div>Hello</div></html>', [])
-  expect(result).toEqual(expectedArray)
-})
 
 test('parseHtml should skip head tag but process children', () => {
   // style tag is captured as CSS and not rendered, so head/style produce no DOM output
-  const expectedArray: any[] = []
+  const expectedArray: unknown[] = []
   const result = parseHtmlDom('<head><style></style></head>', [])
   expect(result).toEqual(expectedArray)
 })
@@ -746,40 +616,10 @@ test('parseHtml should skip head tag and process style inside', () => {
   expect(result).toEqual(expectedArray)
 })
 
-test('parseHtml should completely skip meta tags', () => {
-  const expectedArray = [{ childCount: 1, type: VirtualDomElements.Div }, text('Content')]
-  const result = parseHtmlDom('<meta charset="utf-8"><div>Content</div>', ['charset'])
-  expect(result).toEqual(expectedArray)
-})
-
-test('parseHtml should completely skip title tags and content', () => {
-  const expectedArray = [{ childCount: 1, type: VirtualDomElements.Div }, text('Content')]
-  const result = parseHtmlDom('<title>Page Title</title><div>Content</div>', [])
-  expect(result).toEqual(expectedArray)
-})
-
 test('parseHtml should skip html and head tags with style and body', () => {
   // style is captured as CSS and the body is represented by a virtual div with a Body class
   const expectedArray = [{ childCount: 1, className: 'Body', type: VirtualDomElements.Div }, text('Hello')]
   const result = parseHtmlDom('<html><head><style></style></head><body>Hello</body></html>', [])
-  expect(result).toEqual(expectedArray)
-})
-
-test('parseHtml should preserve user-provided body classes', () => {
-  const expectedArray = [{ childCount: 1, className: 'Body page', type: VirtualDomElements.Div }, text('Hello')]
-  const result = parseHtmlDom('<body class="page">Hello</body>', [])
-  expect(result).toEqual(expectedArray)
-})
-
-test('parseHtml should skip nested html tags', () => {
-  const expectedArray = [{ childCount: 1, type: VirtualDomElements.Div }, { childCount: 1, type: VirtualDomElements.Span }, text('Text')]
-  const result = parseHtmlDom('<html><div><span>Text</span></div></html>', [])
-  expect(result).toEqual(expectedArray)
-})
-
-test('parseHtml should handle title with multiple words', () => {
-  const expectedArray = [{ childCount: 1, type: VirtualDomElements.Div }, text('Content')]
-  const result = parseHtmlDom('<title>This is a long page title</title><div>Content</div>', [])
   expect(result).toEqual(expectedArray)
 })
 
@@ -813,7 +653,7 @@ test('parseHtml should handle DOCTYPE with html and head tags', () => {
 
 test('parseHtml should capture script in head as js content', () => {
   // script tag content is now captured as JavaScript, not rendered as DOM
-  const expectedArray: any[] = []
+  const expectedArray: unknown[] = []
   const result = parseHtmlDom('<head><script></script></head>', [])
   expect(result).toEqual(expectedArray)
 })

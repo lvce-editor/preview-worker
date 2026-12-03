@@ -1,10 +1,11 @@
 import type { PreviewState } from '../PreviewState/PreviewState.ts'
+import type { RenderCommand } from '../RenderCommand/RenderCommand.ts'
 import * as ReplaceCssBodySelector from '../ReplaceCssBodySelector/ReplaceCssBodySelector.ts'
 import * as ReplaceCssViewportUnits from '../ReplaceCssViewportUnits/ReplaceCssViewportUnits.ts'
 
 const previewContainerCss = '.Preview { container-type: size; }'
 
-export const renderCss = (oldState: PreviewState, newState: PreviewState): any => {
+export const renderCss = (oldState: PreviewState, newState: PreviewState): RenderCommand => {
   const { css, uid } = newState
 
   // Combine all CSS strings into a single string

@@ -4,6 +4,7 @@ import { setImmediate } from 'node:timers/promises'
 import { commandMap } from '../src/parts/CommandMap/CommandMap.ts'
 import { createDefaultState } from '../src/parts/CreateDefaultState/CreateDefaultState.ts'
 import * as PreviewStates from '../src/parts/PreviewStates/PreviewStates.ts'
+import { createSandboxRpcMock } from '../test-fixtures/CreateSandboxRpcMock.ts'
 
 test('editor change notification completes while the preview is still rendering', async () => {
   const uid = 9100
@@ -54,7 +55,7 @@ test('rapid changes during script execution run one latest refresh without overl
     }
     return { css: [], dom: [] }
   })
-  const state = { ...createDefaultState(), sandboxRpc: { invoke } as any, uid, uri: '/tmp/index.html' }
+  const state = { ...createDefaultState(), sandboxRpc: createSandboxRpcMock({ invoke }), uid, uri: '/tmp/index.html' }
   PreviewStates.set(uid, state, state)
   let content = '<script>draw(0)</script>'
   using editorRpc = EditorWorker.registerMockRpc({

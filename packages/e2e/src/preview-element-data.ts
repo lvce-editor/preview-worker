@@ -1,10 +1,10 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
-export const name = 'preview.element-data'
+export const name = 'preview-element-data'
 
-export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, Workspace }) => {
+export const test: Test = async ({ Command, expect, FileSystem, Locator, Main }) => {
   const tmpDir = await FileSystem.getTmpDir()
-  await Workspace.setPath(tmpDir)
+  await Command.execute('Workspace.setUri', tmpDir)
   const filePath = `${tmpDir}/preview-element-data.html`
   await FileSystem.writeFile(filePath, '<!DOCTYPE html><html><body><data id="target-data" value="sku-42">Preview package</data></body></html>')
   await Main.openUri(filePath)

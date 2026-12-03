@@ -17,7 +17,7 @@ export const createDefaultState = (): PreviewState => {
     parsedDom: [],
     parsedNodesChildNodeCount: 0,
     platform: 0,
-    sandboxRpc: null as any,
+    sandboxRpc: null,
     scripts: [],
     styleSheets: [],
     title: '',

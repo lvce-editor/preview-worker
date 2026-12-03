@@ -3,8 +3,12 @@ const getUriPath = (uri: string): string => {
   const withoutQuery = withoutHash.split('?', 1)[0]
 
   if (withoutQuery.startsWith('file://')) {
+    const parsed = URL.parse(withoutQuery)
+    if (!parsed) {
+      return withoutQuery
+    }
     try {
-      return decodeURIComponent(new URL(withoutQuery).pathname)
+      return decodeURIComponent(parsed.pathname)
     } catch {
       return withoutQuery
     }

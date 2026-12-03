@@ -1,7 +1,8 @@
-import { mergeClassNames, VirtualDomElements } from '@lvce-editor/virtual-dom-worker'
+import { mergeClassNames, VirtualDomElements, type VirtualDomNode } from '@lvce-editor/virtual-dom-worker'
 import * as ClassNames from '../ClassNames/ClassNames.ts'
+import * as PreviewStrings from '../PreviewStrings/PreviewStrings.ts'
 
-const emptyPreviewDom: readonly any[] = [
+const emptyPreviewDom: readonly VirtualDomNode[] = [
   {
     childCount: 1,
     className: mergeClassNames(ClassNames.Viewlet, ClassNames.Preview),
@@ -22,11 +23,11 @@ const emptyPreviewDom: readonly any[] = [
     type: VirtualDomElements.H1,
   },
   {
-    text: 'No URI has been specified',
+    text: PreviewStrings.NoUri,
     type: VirtualDomElements.Text,
   },
 ]
 
-export const getEmptyPreviewDom = (): readonly any[] => {
+export const getEmptyPreviewDom = (): readonly VirtualDomNode[] => {
   return emptyPreviewDom
 }

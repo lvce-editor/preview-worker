@@ -1,14 +1,15 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
-export const name = 'preview.mutation-observer'
+export const name = 'preview-mutation-observer'
 
+// Requires the integrated preview view and its iframe or webview runtime.
 export const skip = 1
 
-export const test: Test = async ({ Command, expect, FileSystem, Locator, SideBar, Workspace }) => {
+export const test: Test = async ({ Command, expect, FileSystem, Locator, SideBar }) => {
   // arrange
   await SideBar.hide()
   const tmpDir = await FileSystem.getTmpDir()
-  await Workspace.setPath(tmpDir)
+  await Command.execute('Workspace.setUri', tmpDir)
   const filePath = `${tmpDir}/preview-test-mutation-${Date.now()}.html`
   const html = `<!DOCTYPE html>
 <html>

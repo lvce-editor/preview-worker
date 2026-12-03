@@ -12,8 +12,10 @@ export const has = (type: string, id: number): boolean => {
 
 export const resolve = (type: string, id: number): void => {
   const callback = callbacks[type]?.[id]
-  if (callback) {
-    callback()
-    delete callbacks[id]
+  if (!callback) {
+    return
   }
+
+  callback()
+  delete callbacks[id]
 }

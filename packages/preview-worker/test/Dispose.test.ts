@@ -4,13 +4,14 @@ import { createDefaultState } from '../src/parts/CreateDefaultState/CreateDefaul
 import { dispose } from '../src/parts/Dispose/Dispose.ts'
 import { handleEditorChanged } from '../src/parts/HandleEditorChanged/HandleEditorChanged.ts'
 import * as PreviewStates from '../src/parts/PreviewStates/PreviewStates.ts'
+import { createSandboxRpcMock } from '../test-fixtures/CreateSandboxRpcMock.ts'
 
 test('dispose removes the preview and stops rerenders after it is closed', async () => {
   const uid = 9004
   const disposeSandbox = jest.fn(async () => {})
   const state = {
     ...createDefaultState(),
-    sandboxRpc: { dispose: disposeSandbox, invoke: jest.fn(async () => {}) } as any,
+    sandboxRpc: createSandboxRpcMock({ dispose: disposeSandbox, invoke: jest.fn(async () => {}) }),
     uid,
     uri: '/tmp/index.html',
   }
@@ -42,12 +43,12 @@ test('dispose keeps the editor change listener while another preview is open', a
   const secondUid = 9006
   const firstState = {
     ...createDefaultState(),
-    sandboxRpc: { dispose: jest.fn(async () => {}), invoke: jest.fn(async () => {}) } as any,
+    sandboxRpc: createSandboxRpcMock({ dispose: jest.fn(async () => {}), invoke: jest.fn(async () => {}) }),
     uid: firstUid,
   }
   const secondState = {
     ...createDefaultState(),
-    sandboxRpc: { dispose: jest.fn(async () => {}), invoke: jest.fn(async () => {}) } as any,
+    sandboxRpc: createSandboxRpcMock({ dispose: jest.fn(async () => {}), invoke: jest.fn(async () => {}) }),
     uid: secondUid,
   }
   PreviewStates.set(firstUid, firstState, firstState)
@@ -70,7 +71,7 @@ test('an editor update in flight does not restore or rerender a disposed preview
   const uid = 9007
   const state = {
     ...createDefaultState(),
-    sandboxRpc: { dispose: jest.fn(async () => {}), invoke: jest.fn(async () => {}) } as any,
+    sandboxRpc: createSandboxRpcMock({ dispose: jest.fn(async () => {}), invoke: jest.fn(async () => {}) }),
     uid,
     uri: '/tmp/index.html',
   }
@@ -104,7 +105,7 @@ test('sandbox resources are disposed before the port closes even when cleanup fa
   const order: string[] = []
   const state = {
     ...createDefaultState(),
-    sandboxRpc: {
+    sandboxRpc: createSandboxRpcMock({
       dispose: jest.fn(async () => {
         order.push('close')
       }),
@@ -112,7 +113,7 @@ test('sandbox resources are disposed before the port closes even when cleanup fa
         order.push('cleanup')
         throw new Error('cleanup failed')
       }),
-    } as any,
+    }),
     uid,
   }
   PreviewStates.set(uid, state, state)

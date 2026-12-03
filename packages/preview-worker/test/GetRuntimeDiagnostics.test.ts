@@ -2,6 +2,7 @@ import { expect, jest, test } from '@jest/globals'
 import { createDefaultState } from '../src/parts/CreateDefaultState/CreateDefaultState.ts'
 import { getRuntimeDiagnostics } from '../src/parts/GetRuntimeDiagnostics/GetRuntimeDiagnostics.ts'
 import { getTitle } from '../src/parts/GetTitle/GetTitle.ts'
+import { createSandboxRpcMock } from '../test-fixtures/CreateSandboxRpcMock.ts'
 
 test('gets runtime diagnostics from the preview sandbox', async () => {
   const diagnostics = {
@@ -17,7 +18,7 @@ test('gets runtime diagnostics from the preview sandbox', async () => {
   const invoke = jest.fn(async (..._args: readonly unknown[]) => diagnostics)
   const state = {
     ...createDefaultState(),
-    sandboxRpc: { invoke } as any,
+    sandboxRpc: createSandboxRpcMock({ invoke }),
     scripts: ['console.log("ready")'],
     uid: 17,
   }
@@ -27,10 +28,10 @@ test('gets runtime diagnostics from the preview sandbox', async () => {
 })
 
 test('returns empty diagnostics when the preview has no scripts', async () => {
-  const invoke = jest.fn()
+  const invoke = jest.fn(async () => {})
   const state = {
     ...createDefaultState(),
-    sandboxRpc: { invoke } as any,
+    sandboxRpc: createSandboxRpcMock({ invoke }),
     uid: 18,
   }
 

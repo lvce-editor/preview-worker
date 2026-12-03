@@ -1,11 +1,11 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
-export const name = 'preview.css-multiple-linked-stylesheets-order'
+export const name = 'preview-css-multiple-linked-stylesheets-order'
 
-export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, SideBar, Workspace }) => {
+export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, SideBar }) => {
   const tmpDir = await FileSystem.getTmpDir()
   await SideBar.hide()
-  await Workspace.setPath(tmpDir)
+  await Command.execute('Workspace.setUri', tmpDir)
 
   const uniqueId = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
   const targetId = `target-${uniqueId}`

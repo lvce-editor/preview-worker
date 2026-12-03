@@ -1,6 +1,6 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
-export const name = 'preview.canvas-script-live-update'
+export const name = 'preview-canvas-script-live-update'
 
 const createHtml = (depth: number): string => {
   const branches = 2 ** depth - 1
@@ -21,23 +21,9 @@ const createHtml = (depth: number): string => {
 </html>`
 }
 
-const waitForText = async (expect: any, locator: any, value: string): Promise<void> => {
-  let lastError: unknown
-  for (let i = 0; i < 40; i++) {
-    try {
-      await expect(locator).toContainText(value)
-      return
-    } catch (error) {
-      lastError = error
-      await new Promise((resolve) => setTimeout(resolve, 50))
-    }
-  }
-  throw lastError
-}
-
-export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator, Main, Workspace }) => {
+export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator, Main }) => {
   const tmpDir = await FileSystem.getTmpDir()
-  await Workspace.setPath(tmpDir)
+  await Command.execute('Workspace.setUri', tmpDir)
 
   const filePath = `${tmpDir}/preview-canvas-script-live-update.html`
   await FileSystem.writeFile(filePath, createHtml(7))
@@ -51,13 +37,13 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator,
   await expect(status).toContainText('127 branches')
 
   await Editor.setText(createHtml(10))
-  await waitForText(expect, status, '1023 branches')
+  await expect(status).toContainText('1023 branches')
   await expect(canvas).toBeVisible()
   await expect(canvas).toHaveAttribute('width', '320')
   await expect(canvas).toHaveAttribute('height', '180')
 
   await Editor.setText(createHtml(8))
-  await waitForText(expect, status, '255 branches')
+  await expect(status).toContainText('255 branches')
   await expect(canvas).toBeVisible()
   await expect(canvas).toHaveAttribute('width', '320')
   await expect(canvas).toHaveAttribute('height', '180')

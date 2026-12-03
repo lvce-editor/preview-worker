@@ -3,6 +3,7 @@ import { EditorWorker, RendererWorker } from '@lvce-editor/rpc-registry'
 import { createDefaultState } from '../src/parts/CreateDefaultState/CreateDefaultState.ts'
 import { handleEditorChanged } from '../src/parts/HandleEditorChanged/HandleEditorChanged.ts'
 import * as PreviewStates from '../src/parts/PreviewStates/PreviewStates.ts'
+import { createSandboxRpcMock } from '../test-fixtures/CreateSandboxRpcMock.ts'
 
 test('handleEditorChanged should not rerender when no preview is open', async () => {
   using editorRpc = EditorWorker.registerMockRpc({
@@ -143,10 +144,10 @@ test('handleEditorChanged should reinitialize scripts and use their serialized d
     { childCount: 1, type: 4 },
     { childCount: 0, id: 'tree', type: 17 },
   ]
-  const sandboxInvocations: readonly any[][] = []
+  const sandboxInvocations: readonly unknown[][] = []
   const sandboxRpc = {
-    invoke: async (...parameters: readonly any[]): Promise<any> => {
-      ;(sandboxInvocations as any[]).push(parameters)
+    invoke: async (...parameters: readonly unknown[]): Promise<unknown> => {
+      ;(sandboxInvocations as unknown[]).push(parameters)
       if (parameters[0] === 'SandBox.getSerializedDom') {
         return {
           css: [],
@@ -160,7 +161,7 @@ test('handleEditorChanged should reinitialize scripts and use their serialized d
     ...createDefaultState(),
     content: '<canvas id="tree" width="320" height="180"></canvas><script>drawTree(7)</script>',
     height: 480,
-    sandboxRpc: sandboxRpc as any,
+    sandboxRpc: createSandboxRpcMock(sandboxRpc),
     scripts: ['drawTree(7)'],
     uid,
     uri: '/tmp/index.html',
@@ -201,10 +202,10 @@ test('handleEditorChanged should reinitialize scripts when a linked script edito
     { childCount: 1, type: 4 },
     { childCount: 0, id: 'status', text: '1023 branches', type: 20 },
   ]
-  const sandboxInvocations: readonly any[][] = []
+  const sandboxInvocations: readonly unknown[][] = []
   const sandboxRpc = {
-    invoke: async (...parameters: readonly any[]): Promise<any> => {
-      ;(sandboxInvocations as any[]).push(parameters)
+    invoke: async (...parameters: readonly unknown[]): Promise<unknown> => {
+      ;(sandboxInvocations as unknown[]).push(parameters)
       if (parameters[0] === 'SandBox.getSerializedDom') {
         return {
           css: [],
@@ -218,7 +219,7 @@ test('handleEditorChanged should reinitialize scripts when a linked script edito
     ...createDefaultState(),
     content,
     height: 480,
-    sandboxRpc: sandboxRpc as any,
+    sandboxRpc: createSandboxRpcMock(sandboxRpc),
     scripts: ["document.getElementById('status').textContent = '127 branches'"],
     uid,
     uri: '/tmp/index.html',

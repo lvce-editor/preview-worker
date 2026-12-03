@@ -27,7 +27,9 @@ const TAGS_TO_CAPTURE_AS_JS = new Set(['script'])
 
 // Attribute name normalization is implemented in a separate module
 
-type MutableVirtualDomNode = VirtualDomNode & Record<string, any>
+type MutableVirtualDomNode = { -readonly [Key in keyof VirtualDomNode]: VirtualDomNode[Key] } & Record<string, unknown>
+
+type ParsedDom = VirtualDomNode[] & { rootChildCount?: number }
 
 const rootTemplate: MutableVirtualDomNode = {
   childCount: 0,
@@ -45,7 +47,7 @@ type ParserContext = {
   cssContent: string
   current: MutableVirtualDomNode
   defaultAllowedAttributes: readonly string[]
-  dom: VirtualDomNode[]
+  dom: ParsedDom
   jsContent: string
   lastTagWasSelfClosing: boolean
   root: MutableVirtualDomNode
@@ -209,10 +211,12 @@ const handleClosingAngleBracketToken = (context: ParserContext): void => {
     return
   }
   flushBooleanAttribute(context)
-  if (context.lastTagWasSelfClosing) {
-    resetCurrentNode(context)
-    context.lastTagWasSelfClosing = false
+  if (!context.lastTagWasSelfClosing) {
+    return
   }
+
+  resetCurrentNode(context)
+  context.lastTagWasSelfClosing = false
 }
 
 const handleContentToken = (context: ParserContext, tokenText: string): void => {
@@ -228,10 +232,12 @@ const handleContentToken = (context: ParserContext, tokenText: string): void => 
     context.jsContent += tokenText
     return
   }
-  if (context.skipDepth === 0) {
-    context.current.childCount++
-    context.dom.push(text(ParseText.parseText(tokenText)))
+  if (context.skipDepth !== 0) {
+    return
   }
+
+  context.current.childCount++
+  context.dom.push(text(ParseText.parseText(tokenText)))
 }
 
 const finishSkippedTag = (context: ParserContext, tagName: string): void => {
@@ -291,10 +297,12 @@ const openRegularTag = (context: ParserContext, tokenText: string): void => {
   }
   context.dom.push(newNode)
   context.current = newNode
-  if (!context.lastTagWasSelfClosing) {
-    context.stack.push(newNode)
-    context.tagStack.push(tokenText)
+  if (context.lastTagWasSelfClosing) {
+    return
   }
+
+  context.stack.push(newNode)
+  context.tagStack.push(tokenText)
 }
 
 const handleTagNameStartToken = (context: ParserContext, tokenText: string): void => {
@@ -434,7 +442,7 @@ export const parseHtml = (html: string, allowedAttributes: readonly string[] = [
       value: context.root.childCount,
     })
   } catch {
-    ;(context.dom as any).rootChildCount = context.root.childCount
+    context.dom.rootChildCount = context.root.childCount
   }
 
   return {

@@ -1,5 +1,6 @@
 import type { PreviewState } from '../PreviewState/PreviewState.ts'
 import * as GetParsedNodesChildNodeCount from '../GetParsedNodesChildNodeCount/GetParsedNodesChildNodeCount.ts'
+import { requireSandboxRpc } from '../RequireSandboxRpc/RequireSandboxRpc.ts'
 
 export const loadScripts = async (
   state: PreviewState,
@@ -7,7 +8,8 @@ export const loadScripts = async (
   css: PreviewState['css'],
   scripts: PreviewState['scripts'],
 ): Promise<PreviewState> => {
-  const { height, sandboxRpc, uid, width } = state
+  const { height, uid, width } = state
+  const sandboxRpc = requireSandboxRpc(state)
   await sandboxRpc.invoke('SandBox.loadContent', uid, width, height, content, scripts)
   const serialized = await sandboxRpc.invoke('SandBox.getSerializedDom', uid)
   let finalCss = css

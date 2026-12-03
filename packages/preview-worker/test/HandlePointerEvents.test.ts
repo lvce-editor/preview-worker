@@ -1,14 +1,16 @@
 import { expect, jest, test } from '@jest/globals'
+import type { PreviewState } from '../src/parts/PreviewState/PreviewState.ts'
 import { createDefaultState } from '../src/parts/CreateDefaultState/CreateDefaultState.ts'
 import { handlePointerdown } from '../src/parts/HandlePointerdown/HandlePointerdown.ts'
 import { handlePointermove } from '../src/parts/HandlePointermove/HandlePointermove.ts'
 import { handlePointerup } from '../src/parts/HandlePointerup/HandlePointerup.ts'
 import { handleWheel } from '../src/parts/HandleWheel/HandleWheel.ts'
+import { createSandboxRpcMock } from '../test-fixtures/CreateSandboxRpcMock.ts'
 
-const createState = (invoke: ReturnType<typeof jest.fn>): any => {
+const createState = (invoke: (...args: readonly unknown[]) => Promise<unknown>): PreviewState => {
   return {
     ...createDefaultState(),
-    sandboxRpc: { invoke },
+    sandboxRpc: createSandboxRpcMock({ invoke }),
     uid: 7,
     x: 100,
     y: 20,

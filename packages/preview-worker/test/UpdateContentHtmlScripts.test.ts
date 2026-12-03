@@ -3,6 +3,7 @@ import { RendererWorker } from '@lvce-editor/rpc-registry'
 import type { PreviewState } from '../src/parts/PreviewState/PreviewState.ts'
 import { createDefaultState } from '../src/parts/CreateDefaultState/CreateDefaultState.ts'
 import { updateContent } from '../src/parts/UpdateContent/UpdateContent.ts'
+import { createSandboxRpcMock } from '../test-fixtures/CreateSandboxRpcMock.ts'
 
 test('updateContent keeps the document title in preview state', async () => {
   using _rpc = RendererWorker.registerMockRpc({
@@ -25,9 +26,8 @@ test('updateContent should load external script src and execute scripts in order
 
   const fetchSpy = jest.spyOn(globalThis, 'fetch').mockImplementation(fetchMock)
 
-  let rpc: any
   try {
-    rpc = RendererWorker.registerMockRpc({
+    using rpc = RendererWorker.registerMockRpc({
       'FileSystem.readFile': (uri: string) => {
         if (uri === '/tmp/index.html') {
           return `<script src="https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js"></script><script>new THREE.Scene()</script>`
@@ -36,10 +36,10 @@ test('updateContent should load external script src and execute scripts in order
       },
     })
 
-    const invocations: readonly any[][] = []
+    const invocations: readonly unknown[][] = []
     const sandboxRpc = {
-      invoke: async (...args: readonly any[]): Promise<any> => {
-        ;(invocations as any[]).push(args)
+      invoke: async (...args: readonly unknown[]): Promise<unknown> => {
+        ;(invocations as unknown[]).push(args)
         if (args[0] === 'SandBox.getSerializedDom') {
           return {
             css: [],
@@ -53,7 +53,7 @@ test('updateContent should load external script src and execute scripts in order
     const state: PreviewState = {
       ...createDefaultState(),
       height: 480,
-      sandboxRpc: sandboxRpc as any,
+      sandboxRpc: createSandboxRpcMock(sandboxRpc),
       uid: 7,
       width: 640,
     }
@@ -75,8 +75,6 @@ test('updateContent should load external script src and execute scripts in order
     expect(invocations[1]).toEqual(['SandBox.getSerializedDom', 7])
     expect(result.scripts).toEqual(['globalThis.THREE = { Scene: function Scene() {} }', 'new THREE.Scene()'])
   } finally {
-    rpc?.dispose?.()
-    rpc?.[Symbol.dispose]?.()
     fetchSpy.mockRestore()
   }
 })

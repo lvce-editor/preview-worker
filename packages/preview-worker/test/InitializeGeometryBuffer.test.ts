@@ -1,14 +1,15 @@
 import { expect, jest, test } from '@jest/globals'
 import { createDefaultState } from '../src/parts/CreateDefaultState/CreateDefaultState.ts'
 import { initializeGeometryBuffer } from '../src/parts/InitializeGeometryBuffer/InitializeGeometryBuffer.ts'
+import { createSandboxRpcMock } from '../test-fixtures/CreateSandboxRpcMock.ts'
 
 test('initializeGeometryBuffer should create a geometry buffer and send it to the sandbox', async () => {
   const invoke = jest.fn(async () => undefined)
   const state = {
     ...createDefaultState(),
-    sandboxRpc: {
+    sandboxRpc: createSandboxRpcMock({
       invoke,
-    } as any,
+    }),
     uid: 7,
   }
 

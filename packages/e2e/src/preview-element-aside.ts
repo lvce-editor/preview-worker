@@ -1,10 +1,10 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
-export const name = 'preview.element-aside'
+export const name = 'preview-element-aside'
 
-export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, Workspace }) => {
+export const test: Test = async ({ Command, expect, FileSystem, Locator, Main }) => {
   const tmpDir = await FileSystem.getTmpDir()
-  await Workspace.setPath(tmpDir)
+  await Command.execute('Workspace.setUri', tmpDir)
   const filePath = `${tmpDir}/preview-element-aside.html`
   await FileSystem.writeFile(filePath, '<!DOCTYPE html><html><body><aside id="target-aside" role="note">Related information</aside></body></html>')
   await Main.openUri(filePath)

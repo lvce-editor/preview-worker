@@ -47,7 +47,7 @@ const getFunctionNameAt = (script: string, start: number): string | undefined =>
     return undefined
   }
   const remainder = script.slice(start + 8).trimStart()
-  return remainder.match(/^([a-zA-Z_$][\w$]*)/)?.[1]
+  return /^([a-zA-Z_$][\w$]*)/.exec(remainder)?.[1]
 }
 
 const getIgnoredSegmentEnd = (script: string, index: number): number => {

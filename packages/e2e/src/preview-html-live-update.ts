@@ -1,24 +1,10 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
-export const name = 'preview.html-live-update'
+export const name = 'preview-html-live-update'
 
-const waitForText = async (expect: any, locator: any, value: string): Promise<void> => {
-  let lastError: unknown
-  for (let i = 0; i < 40; i++) {
-    try {
-      await expect(locator).toContainText(value)
-      return
-    } catch (error) {
-      lastError = error
-      await new Promise((resolve) => setTimeout(resolve, 50))
-    }
-  }
-  throw lastError
-}
-
-export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator, Main, Workspace }) => {
+export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator, Main }) => {
   const tmpDir = await FileSystem.getTmpDir()
-  await Workspace.setPath(tmpDir)
+  await Command.execute('Workspace.setUri', tmpDir)
 
   const uniqueId = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
   const messageId = `html-message-${uniqueId}`
@@ -49,5 +35,5 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator,
 
   await Editor.setText(updatedHtml)
 
-  await waitForText(expect, message, 'After update')
+  await expect(message).toContainText('After update')
 }

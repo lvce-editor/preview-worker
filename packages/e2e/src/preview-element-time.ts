@@ -1,10 +1,10 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
-export const name = 'preview.element-time'
+export const name = 'preview-element-time'
 
-export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, Workspace }) => {
+export const test: Test = async ({ Command, expect, FileSystem, Locator, Main }) => {
   const tmpDir = await FileSystem.getTmpDir()
-  await Workspace.setPath(tmpDir)
+  await Command.execute('Workspace.setUri', tmpDir)
   const filePath = `${tmpDir}/preview-element-time.html`
   await FileSystem.writeFile(filePath, '<!DOCTYPE html><html><body><time id="target-time" class="published-at">July 26</time></body></html>')
   await Main.openUri(filePath)
