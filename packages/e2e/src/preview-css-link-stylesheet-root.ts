@@ -1,11 +1,11 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
-export const name = 'preview.css-link-stylesheet-root'
+export const name = 'preview-css-link-stylesheet-root'
 
-export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, SideBar, Workspace }) => {
+export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, SideBar }) => {
   const tmpDir = await FileSystem.getTmpDir()
   await SideBar.hide()
-  await Workspace.setPath(tmpDir)
+  await Command.execute('Workspace.setUri', tmpDir)
 
   const filePath = `${tmpDir}/preview-test-css-link-stylesheet-root.html`
   const cssPath = `${tmpDir}/preview-test-css-link-stylesheet-root.css`

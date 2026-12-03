@@ -26,17 +26,17 @@ test('register should store the listener in state', () => {
 })
 
 const testState: {
-  calledWith: ReadonlyArray<any>
+  calledWith: ReadonlyArray<unknown>
   listener1Called: boolean
   listener2Called: boolean
-  receivedArgs: ReadonlyArray<any>
+  receivedArgs: ReadonlyArray<unknown>
 } = {
   calledWith: [],
   listener1Called: false,
   listener2Called: false,
   receivedArgs: [],
 }
-const argsListener = (...args: ReadonlyArray<any>): void => {
+const argsListener = (...args: ReadonlyArray<unknown>): void => {
   testState.calledWith = args
 }
 
@@ -67,7 +67,7 @@ test('execute should return undefined when listener is not found', () => {
 
 test('execute should throw when id is not a number', () => {
   expect(() => {
-    Listener.execute('not a number' as any)
+    Listener.execute('not a number')
   }).toThrow()
 })
 

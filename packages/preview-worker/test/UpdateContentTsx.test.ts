@@ -1,23 +1,24 @@
-/* eslint-disable jest/no-disabled-tests */
-
 import { expect, jest, test } from '@jest/globals'
+/* eslint-disable jest/no-disabled-tests */
 import { RendererWorker } from '@lvce-editor/rpc-registry'
 import type { PreviewState } from '../src/parts/PreviewState/PreviewState.ts'
 import { createDefaultState } from '../src/parts/CreateDefaultState/CreateDefaultState.ts'
 import { updateContent } from '../src/parts/UpdateContent/UpdateContent.ts'
+import { createSandboxRpcMock } from '../test-fixtures/CreateSandboxRpcMock.ts'
 
 test.skip('updateContent should execute tsx content in sandbox with react and babel scripts', async () => {
   const originalCaches = Object.getOwnPropertyDescriptor(globalThis, 'caches')
 
-  const fetchMock = jest.fn(async (url: string) => {
-    const text = url.includes('babel') ? 'globalThis.Babel = { transform: (source) => ({ code: source }) }' : '/* cdn script */'
+  const fetchMock = jest.fn(async (url: Parameters<typeof fetch>[0]) => {
+    const uri = url instanceof Request ? url.url : url.toString()
+    const text = uri.includes('babel') ? 'globalThis.Babel = { transform: (source) => ({ code: source }) }' : '/* cdn script */'
     return {
       ok: true,
       text: async () => text,
     } as Response
   })
 
-  const fetchSpy = jest.spyOn(globalThis, 'fetch').mockImplementation(fetchMock as any)
+  const fetchSpy = jest.spyOn(globalThis, 'fetch').mockImplementation(fetchMock)
   Object.defineProperty(globalThis, 'caches', { configurable: true, value: undefined })
 
   try {
@@ -30,10 +31,10 @@ test.skip('updateContent should execute tsx content in sandbox with react and ba
       },
     })
 
-    const invocations: readonly any[][] = []
+    const invocations: readonly unknown[][] = []
     const sandboxRpc = {
-      invoke: async (...args: readonly any[]): Promise<any> => {
-        ;(invocations as any[]).push(args)
+      invoke: async (...args: readonly unknown[]): Promise<unknown> => {
+        ;(invocations as unknown[]).push(args)
         if (args[0] === 'SandBox.getSerializedDom') {
           return {
             css: ['.tsx { color: red; }'],
@@ -47,7 +48,7 @@ test.skip('updateContent should execute tsx content in sandbox with react and ba
     const state: PreviewState = {
       ...createDefaultState(),
       height: 480,
-      sandboxRpc: sandboxRpc as any,
+      sandboxRpc: createSandboxRpcMock(sandboxRpc),
       uid: 7,
       width: 640,
     }

@@ -1,10 +1,10 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
-export const name = 'preview.html-comment-punctuation'
+export const name = 'preview-html-comment-punctuation'
 
-export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, Workspace }) => {
+export const test: Test = async ({ Command, expect, FileSystem, Locator, Main }) => {
   const tmpDir = await FileSystem.getTmpDir()
-  await Workspace.setPath(tmpDir)
+  await Command.execute('Workspace.setUri', tmpDir)
   const filePath = `${tmpDir}/preview-test-html-comment-punctuation.html`
   const html = `<!DOCTYPE html>
 <html>
@@ -23,6 +23,8 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, W
 
   const previewArea = Locator('.Viewlet.Preview')
   await expect(previewArea).toBeVisible()
-  await expect(previewArea.locator('h1')).toContainText('City in Daylight')
-  await expect(previewArea.locator('p')).toContainText('Bright daytime city landscape')
+  const targetLocator = previewArea.locator('h1')
+  await expect(targetLocator).toContainText('City in Daylight')
+  const targetLocator2 = previewArea.locator('p')
+  await expect(targetLocator2).toContainText('Bright daytime city landscape')
 }

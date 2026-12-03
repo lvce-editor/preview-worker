@@ -1,4 +1,4 @@
-import { AriaRoles, mergeClassNames, VirtualDomElements } from '@lvce-editor/virtual-dom-worker'
+import { AriaRoles, mergeClassNames, VirtualDomElements, type VirtualDomNode } from '@lvce-editor/virtual-dom-worker'
 import type { PreviewState } from '../PreviewState/PreviewState.ts'
 import * as ClassNames from '../ClassNames/ClassNames.ts'
 import * as DomEventListenerFunctions from '../DomEventListenerFunctions/DomEventListenerFunctions.ts'
@@ -24,7 +24,7 @@ const previewNode = {
   type: VirtualDomElements.Div,
 }
 
-export const getPreviewDom = (state: PreviewState): readonly any[] => {
+export const getPreviewDom = (state: PreviewState): readonly VirtualDomNode[] => {
   const { parsedDom, parsedNodesChildNodeCount, uri } = state
 
   if (!uri) {

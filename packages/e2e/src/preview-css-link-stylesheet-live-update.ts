@@ -1,25 +1,11 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
-export const name = 'preview.css-link-stylesheet-live-update'
+export const name = 'preview-css-link-stylesheet-live-update'
 
-const waitForCss = async (expect: any, locator: any, property: string, value: string): Promise<void> => {
-  let lastError: unknown
-  for (let i = 0; i < 40; i++) {
-    try {
-      await expect(locator).toHaveCSS(property, value)
-      return
-    } catch (error) {
-      lastError = error
-      await new Promise((resolve) => setTimeout(resolve, 50))
-    }
-  }
-  throw lastError
-}
-
-export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator, Main, Workspace }) => {
+export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator, Main }) => {
   // arrange
   const tmpDir = await FileSystem.getTmpDir()
-  await Workspace.setPath(tmpDir)
+  await Command.execute('Workspace.setUri', tmpDir)
   const uniqueId = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
   const cssFileName = `preview-test-css-link-stylesheet-live-update-${uniqueId}.css`
   const targetId = `target-${uniqueId}`
@@ -65,5 +51,5 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator,
   await Editor.setText(updatedCss)
 
   // assert
-  await waitForCss(expect, target, 'color', 'rgb(0, 0, 255)')
+  await expect(target).toHaveCSS('color', 'rgb(0, 0, 255)')
 }

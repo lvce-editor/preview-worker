@@ -1,13 +1,14 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
-export const name = 'preview.css-link-stylesheet-delete-file'
+export const name = 'preview-css-link-stylesheet-delete-file'
 
+// Skip reason: Requires the integrated preview and stylesheet fixture.
 export const skip = 1
 
-export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, SideBar, Workspace }) => {
+export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, SideBar }) => {
   const tmpDir = await FileSystem.getTmpDir()
   await SideBar.hide()
-  await Workspace.setPath(tmpDir)
+  await Command.execute('Workspace.setUri', tmpDir)
 
   const filePath = `${tmpDir}/preview-test-css-link-stylesheet-delete-file.html`
   const cssPath = `${tmpDir}/preview-test-css-link-stylesheet-delete-file.css`

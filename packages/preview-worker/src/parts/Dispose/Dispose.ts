@@ -1,14 +1,15 @@
 import { EditorWorker } from '@lvce-editor/rpc-registry'
 import * as PreviewStates from '../PreviewStates/PreviewStates.ts'
+import { requireSandboxRpc } from '../RequireSandboxRpc/RequireSandboxRpc.ts'
 
 const EditorChange = 1
 const rpcId = 9112
 
 export const dispose = async (uid: number): Promise<void> => {
   const { newState: state } = PreviewStates.get(uid)
-  const { sandboxRpc } = state
   PreviewStates.dispose(uid)
   const disposeSandbox = async (): Promise<void> => {
+    const sandboxRpc = requireSandboxRpc(state)
     try {
       await sandboxRpc.invoke('SandBox.dispose', uid)
     } finally {

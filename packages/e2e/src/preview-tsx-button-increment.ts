@@ -1,26 +1,13 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
-export const name = 'preview.tsx-button-increment'
+export const name = 'preview-tsx-button-increment'
 
+// Requires the integrated preview view and its iframe or webview runtime.
 export const skip = 1
 
-const waitForText = async (expect: any, locator: any, value: string): Promise<void> => {
-  let lastError: unknown
-  for (let i = 0; i < 40; i++) {
-    try {
-      await expect(locator).toContainText(value)
-      return
-    } catch (error) {
-      lastError = error
-      await new Promise((resolve) => setTimeout(resolve, 50))
-    }
-  }
-  throw lastError
-}
-
-export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, Workspace }) => {
+export const test: Test = async ({ Command, expect, FileSystem, Locator, Main }) => {
   const tmpDir = await FileSystem.getTmpDir()
-  await Workspace.setPath(tmpDir)
+  await Command.execute('Workspace.setUri', tmpDir)
 
   const filePath = `${tmpDir}/preview-test-tsx-button-${Date.now()}.tsx`
   const tsx = [
@@ -43,5 +30,5 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, W
 
   await Command.execute('Preview.handleClick', '0')
 
-  await waitForText(expect, button, 'Count: 1')
+  await expect(button).toContainText('Count: 1')
 }

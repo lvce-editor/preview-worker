@@ -143,7 +143,7 @@ const handleAfterExclamationMark = (part: string): Transition => {
 }
 
 const handleAfterOpeningAngleBracket = (part: string): Transition => {
-  const tagNameMatch = part.match(RE_TAGNAME)
+  const tagNameMatch = RE_TAGNAME.exec(part)
   if (tagNameMatch) {
     const rawTextTagName = RAW_TEXT_ELEMENTS.has(tagNameMatch[0].toLowerCase()) ? tagNameMatch[0].toLowerCase() : ''
     return {

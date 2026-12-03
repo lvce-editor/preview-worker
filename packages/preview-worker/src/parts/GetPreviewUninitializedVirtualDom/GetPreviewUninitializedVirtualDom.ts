@@ -1,9 +1,10 @@
-import { AriaRoles, mergeClassNames, VirtualDomElements } from '@lvce-editor/virtual-dom-worker'
+import { AriaRoles, mergeClassNames, VirtualDomElements, type VirtualDomNode } from '@lvce-editor/virtual-dom-worker'
 import * as ClassNames from '../ClassNames/ClassNames.ts'
 import * as DomEventListenerFunctions from '../DomEventListenerFunctions/DomEventListenerFunctions.ts'
+import * as PreviewStrings from '../PreviewStrings/PreviewStrings.ts'
 import * as TabIndex from '../TabIndex/TabIndex.ts'
 
-const previewUninitializedVirtualDom: readonly any[] = [
+const previewUninitializedVirtualDom: readonly VirtualDomNode[] = [
   {
     childCount: 1,
     className: mergeClassNames(ClassNames.Viewlet, ClassNames.Preview),
@@ -36,11 +37,11 @@ const previewUninitializedVirtualDom: readonly any[] = [
     type: VirtualDomElements.H1,
   },
   {
-    text: 'Edit the file on the left to get started.',
+    text: PreviewStrings.StartEditing,
     type: VirtualDomElements.Text,
   },
 ]
 
-export const getPreviewUninitializedVirtualDom = (): readonly any[] => {
+export const getPreviewUninitializedVirtualDom = (): readonly VirtualDomNode[] => {
   return previewUninitializedVirtualDom
 }

@@ -6,8 +6,12 @@ const normalizeUri = (uri: string): string => {
     return uri
   }
   if (uri.startsWith('file://')) {
+    const parsed = URL.parse(uri)
+    if (!parsed) {
+      return uri
+    }
     try {
-      return decodeURIComponent(new URL(uri).pathname)
+      return decodeURIComponent(parsed.pathname)
     } catch {
       return uri
     }

@@ -15,14 +15,12 @@ test('parseHtml should capture multiple scripts', () => {
   expect(result.dom).toEqual([])
 })
 
-test('parseHtml should not capture empty script content', () => {
-  const result = parseHtml('<script></script>')
-  expect(result.scripts).toEqual([])
-})
-
-test('parseHtml should not capture whitespace-only script content', () => {
-  const result = parseHtml('<script>   </script>')
-  expect(result.scripts).toEqual([])
+test.each([
+  { html: '<script></script>', name: 'parseHtml should not capture empty script content' },
+  { html: '<script>   </script>', name: 'parseHtml should not capture whitespace-only script content' },
+  { html: '<div>hello</div>', name: 'parseHtml should return empty scripts when no scripts present' },
+] as const)('$name', ({ html }) => {
+  expect(parseHtml(html).scripts).toEqual([])
 })
 
 test('parseHtml should exclude script tags from DOM', () => {
@@ -108,11 +106,6 @@ test('parseHtml should handle script in head', () => {
   const result = parseHtml(html)
   expect(result.scripts).toEqual(['var config = { debug: true };'])
   expect(result.dom).toEqual([{ childCount: 1, type: VirtualDomElements.Div }, text('Content')])
-})
-
-test('parseHtml should return empty scripts when no scripts present', () => {
-  const result = parseHtml('<div>hello</div>')
-  expect(result.scripts).toEqual([])
 })
 
 test('parseHtml should handle script with type attribute', () => {

@@ -1,13 +1,13 @@
-/* eslint-disable jest/no-disabled-tests */
-
 import { expect, test } from '@jest/globals'
+/* eslint-disable jest/no-disabled-tests */
 import type { PreviewState } from '../src/parts/PreviewState/PreviewState.ts'
 import { createDefaultState } from '../src/parts/CreateDefaultState/CreateDefaultState.ts'
 import { rerender } from '../src/parts/Rerender/Rerender.ts'
+import { createSandboxRpcMock } from '../test-fixtures/CreateSandboxRpcMock.ts'
 
 test('rerender should not ask sandbox for dom when preview has no scripts', async () => {
   const sandboxRpc = {
-    invoke: async (): Promise<any> => {
+    invoke: async (): Promise<unknown> => {
       throw new Error('sandbox should not be called')
     },
   }
@@ -16,7 +16,7 @@ test('rerender should not ask sandbox for dom when preview has no scripts', asyn
     loadJavaScript: true,
     parsedDom: [{ childCount: 0, type: 1 }],
     parsedNodesChildNodeCount: 1,
-    sandboxRpc: sandboxRpc as any,
+    sandboxRpc: createSandboxRpcMock(sandboxRpc),
     scripts: [],
     uid: 42,
   }
@@ -117,13 +117,13 @@ test.skip('rerender should fetch potentially updated dom from sandbox when javas
     dom: [{ childCount: 1, type: 1 }],
   }
   const sandboxRpc = {
-    invoke: async (): Promise<any> => serialized,
+    invoke: async (): Promise<unknown> => serialized,
   }
   const state: PreviewState = {
     ...createDefaultState(),
     loadJavaScript: true,
     parsedDom: [{ childCount: 0, type: 1 }],
-    sandboxRpc: sandboxRpc as any,
+    sandboxRpc: createSandboxRpcMock(sandboxRpc),
     uid: 42,
   }
 
@@ -140,7 +140,7 @@ test('rerender should preserve linked stylesheet css when sandbox serialization 
     dom: [{ childCount: 1, type: 1 }],
   }
   const sandboxRpc = {
-    invoke: async (): Promise<any> => serialized,
+    invoke: async (): Promise<unknown> => serialized,
   }
   const state: PreviewState = {
     ...createDefaultState(),
@@ -149,7 +149,7 @@ test('rerender should preserve linked stylesheet css when sandbox serialization 
     loadJavaScript: true,
     loadStyleElements: true,
     parsedDom: [{ childCount: 0, type: 1 }],
-    sandboxRpc: sandboxRpc as any,
+    sandboxRpc: createSandboxRpcMock(sandboxRpc),
     scripts: ['startBtn.addEventListener("click", () => {})'],
     styleSheets: [
       { href: './style.css', type: 'link' },

@@ -1,5 +1,6 @@
 import type { PreviewState } from '../PreviewState/PreviewState.ts'
 import * as GetParsedNodesChildNodeCount from '../GetParsedNodesChildNodeCount/GetParsedNodesChildNodeCount.ts'
+import { requireSandboxRpc } from '../RequireSandboxRpc/RequireSandboxRpc.ts'
 
 const getLinkedStyleSheetCss = (state: PreviewState): readonly string[] => {
   const linkedCss: string[] = []
@@ -15,19 +16,22 @@ const getLinkedStyleSheetCss = (state: PreviewState): readonly string[] => {
       continue
     }
     const cssContent = state.css[cssIndex]
-    if (cssContent) {
-      linkedCss.push(cssContent)
-      cssIndex++
+    if (!cssContent) {
+      continue
     }
+
+    linkedCss.push(cssContent)
+    cssIndex++
   }
   return linkedCss
 }
 
 export const rerender = async (state: PreviewState): Promise<PreviewState> => {
-  const { loadJavaScript, sandboxRpc, scripts, uid } = state
+  const { loadJavaScript, scripts, uid } = state
   if (!loadJavaScript || scripts.length === 0) {
     return state
   }
+  const sandboxRpc = requireSandboxRpc(state)
   const serialized = await sandboxRpc.invoke('SandBox.getSerializedDom', uid)
   const parsedDom = serialized.dom
   const css = [...serialized.css]

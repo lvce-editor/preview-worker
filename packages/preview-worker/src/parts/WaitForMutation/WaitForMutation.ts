@@ -1,6 +1,8 @@
+import type { VirtualDomNode } from '@lvce-editor/virtual-dom-worker'
 import type { PreviewState } from '../PreviewState/PreviewState.ts'
 import * as ElementTags from '../ElementTags/ElementTags.ts'
 import { getVirtualDomTag } from '../GetVirtualDomTag/GetVirtualDomTag.ts'
+import { requireSandboxRpc } from '../RequireSandboxRpc/RequireSandboxRpc.ts'
 import * as WaitForClickState from '../WaitForClickState/WaitForClickState.ts'
 
 interface WaitForMutationOptions {
@@ -25,7 +27,7 @@ const isTagSelector = (selector: string): boolean => {
   )
 }
 
-const hasMatchingSelector = (dom: readonly any[], selector: string): boolean => {
+const hasMatchingSelector = (dom: readonly VirtualDomNode[], selector: string): boolean => {
   if (selector.startsWith('#')) {
     const id = selector.slice(1)
     return dom.some((node) => node && typeof node === 'object' && node.id === id)
@@ -42,7 +44,8 @@ const hasMatchingSelector = (dom: readonly any[], selector: string): boolean => 
 }
 
 const waitForSelector = async (state: PreviewState, selector: string, timeout: number): Promise<void> => {
-  const { sandboxRpc, uid } = state
+  const { uid } = state
+  const sandboxRpc = requireSandboxRpc(state)
   const start = Date.now()
   while (Date.now() - start <= timeout) {
     const serialized = await sandboxRpc.invoke('SandBox.getSerializedDom', uid)

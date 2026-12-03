@@ -18,7 +18,7 @@ export interface PreviewState {
   readonly parsedDom: readonly VirtualDomNode[]
   readonly parsedNodesChildNodeCount: number
   readonly platform: number
-  readonly sandboxRpc: Rpc
+  readonly sandboxRpc: Rpc | null
   readonly scripts: readonly string[]
   readonly styleSheets: readonly StyleSheet[]
   readonly title: string
