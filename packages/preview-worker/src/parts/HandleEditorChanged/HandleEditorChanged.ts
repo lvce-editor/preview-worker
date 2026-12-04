@@ -44,7 +44,7 @@ const setPreviewState = (previewUid: number, oldState: PreviewState, newState: P
 const findMatchingEditorUid = async (editorKeys: readonly string[], uri: string): Promise<number | undefined> => {
   for (const editorKey of editorKeys) {
     const currentEditorUid = Number(editorKey)
-    const editorUri = await EditorWorker.invoke('Editor.getUri', currentEditorUid)
+    const editorUri = await EditorWorker.getUri(currentEditorUid)
     if (editorUri === uri) {
       return currentEditorUid
     }
@@ -209,7 +209,7 @@ export const handleEditorChanged = async (editorUid?: number): Promise<void> => 
   const changedEditorUid = editorUid as number
   let changedEditorUri: string
   try {
-    changedEditorUri = await EditorWorker.invoke('Editor.getUri', changedEditorUid)
+    changedEditorUri = await EditorWorker.getUri(changedEditorUid)
   } catch (error) {
     if (error instanceof Error && error.message === `editor ${changedEditorUid} not found`) {
       return
