@@ -1,9 +1,13 @@
-import { expect, test } from '@jest/globals'
+import { beforeEach, expect, test } from '@jest/globals'
 import { EditorWorker, RendererWorker } from '@lvce-editor/rpc-registry'
 import { createDefaultState } from '../src/parts/CreateDefaultState/CreateDefaultState.ts'
 import { handleEditorChanged } from '../src/parts/HandleEditorChanged/HandleEditorChanged.ts'
 import * as PreviewStates from '../src/parts/PreviewStates/PreviewStates.ts'
 import { createSandboxRpcMock } from '../test-fixtures/CreateSandboxRpcMock.ts'
+
+beforeEach(() => {
+  PreviewStates.clear()
+})
 
 test('handleEditorChanged should not rerender when no preview is open', async () => {
   using editorRpc = EditorWorker.registerMockRpc({

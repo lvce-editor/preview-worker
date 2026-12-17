@@ -5,6 +5,7 @@ export const name = 'preview-css-link-stylesheet'
 export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, SideBar }) => {
   const tmpDir = await FileSystem.getTmpDir()
   await SideBar.hide()
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Workspace.setUri', tmpDir)
 
   const filePath = `${tmpDir}/preview-test-css-link-stylesheet.html`
@@ -31,6 +32,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, S
   ])
   await Main.openUri(filePath)
 
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Layout.showPreview', filePath)
 
   const previewArea = Locator('.Viewlet.Preview')

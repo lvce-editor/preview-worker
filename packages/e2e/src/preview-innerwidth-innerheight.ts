@@ -6,6 +6,7 @@ export const name = 'preview-innerwidth-innerheight'
 export const test: Test = async ({ Command, expect, FileSystem, Locator, Main }) => {
   // arrange
   const tmpDir = await FileSystem.getTmpDir()
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Workspace.setUri', tmpDir)
   const filePath = `${tmpDir}/preview-test-inner-width.html`
   const html = `<!DOCTYPE html>
@@ -53,6 +54,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main })
   await Main.openUri(filePath)
 
   // act
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Layout.showPreview', filePath)
 
   // assert
@@ -75,6 +77,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main })
   await Command.execute('Layout.setExplicitBounds', 1280, 760)
   await expect(dimensions).toHaveText('valid-height-updated')
 
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Layout.showPreview', filePath)
   await expect(dimensions).toHaveText('valid-initial')
 }

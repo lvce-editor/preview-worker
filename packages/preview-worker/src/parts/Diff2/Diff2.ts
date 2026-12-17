@@ -2,7 +2,7 @@ import * as Diff from '../Diff/Diff.ts'
 import * as PreviewStates from '../PreviewStates/PreviewStates.ts'
 
 export const diff2 = (uid: number): readonly number[] => {
-  const state = PreviewStates.get(uid)
+  const state = PreviewStates.getOptional(uid)
   if (!state) {
     return []
   }

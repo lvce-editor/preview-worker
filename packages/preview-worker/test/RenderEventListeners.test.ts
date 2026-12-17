@@ -65,6 +65,7 @@ test('renderEventListeners should return the expected event listeners', () => {
       capture: true,
       name: DomEventListenersFunctions.HandleWheel,
       params: ['handleWheel', 'event.target.dataset.id', 'event.deltaY', 'event.ctrlKey'],
+      // eslint-disable-next-line virtual-dom/require-event-listener-options -- this listener sets preventDefault: true, which a passive listener cannot honor
       passive: false,
       preventDefault: true,
     },

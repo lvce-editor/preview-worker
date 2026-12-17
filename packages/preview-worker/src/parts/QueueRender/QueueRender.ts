@@ -31,7 +31,7 @@ const queueDirect = async (
     const transactionId = await RendererProcess.invoke('Viewlet.queueCommands', uid, [...processCommands, ['Viewlet.setUid', uid, uid]])
     return [...workerCommands, ['Viewlet.commitPending', uid, transactionId]]
   } catch (error) {
-    const current = States.get(uid)
+    const current = States.getOptional(uid)
     if (current?.oldState === renderedState) {
       States.set(uid, oldState, current.newState, current.scheduledState)
     }

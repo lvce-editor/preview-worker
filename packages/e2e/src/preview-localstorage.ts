@@ -8,6 +8,7 @@ export const skip = 1
 export const test: Test = async ({ Command, expect, FileSystem, Locator, Main }) => {
   // arrange
   const tmpDir = await FileSystem.getTmpDir()
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Workspace.setUri', tmpDir)
   const filePath = `${tmpDir}/preview-test-localstorage.html`
   const html = `<!DOCTYPE html>
@@ -55,6 +56,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main })
   await Main.openUri(filePath)
 
   // act & assert - Open preview
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Layout.showPreview', filePath)
   const previewArea = Locator('.Viewlet.Preview')
   await expect(previewArea).toBeVisible()
@@ -65,22 +67,26 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main })
   // Test setting an item
   const setBtn = previewArea.locator('#setBtn')
   await expect(setBtn).toBeVisible()
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Preview.handleClick', '1')
   await expect(resultDiv).toContainText('item set')
 
   // Test getting the item back
   const getBtn = previewArea.locator('#getBtn')
   await expect(getBtn).toBeVisible()
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Preview.handleClick', '2')
   await expect(resultDiv).toContainText('testValue')
 
   // Test clearing localStorage
   const clearBtn = previewArea.locator('#clearBtn')
   await expect(clearBtn).toBeVisible()
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Preview.handleClick', '3')
   await expect(resultDiv).toContainText('cleared')
 
   // Verify it's actually cleared by trying to get the item again
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Preview.handleClick', '2')
   await expect(resultDiv).toContainText('not found')
 }

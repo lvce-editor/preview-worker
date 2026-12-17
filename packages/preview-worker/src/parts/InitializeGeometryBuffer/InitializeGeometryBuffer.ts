@@ -6,6 +6,7 @@ export const initializeGeometryBuffer = async (state: PreviewState, elementCount
   const geometryBuffer = createGeometryBuffer(elementCount)
   await requireSandboxRpc(state).invoke('SandBox.setGeometryBuffer', state.uid, geometryBuffer)
   return {
+    // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- commands run through ViewletRegistry command wrappers, which only pass the captured state; moving to a latest-state API is a separate refactor
     ...state,
     geometryBuffer,
   }

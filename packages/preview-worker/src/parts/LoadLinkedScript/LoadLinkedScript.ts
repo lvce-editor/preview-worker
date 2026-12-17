@@ -16,7 +16,7 @@ export const loadLinkedScript = async (documentUri: string, src: string): Promis
   }
   try {
     if (/^https?:\/\//i.test(scriptUri)) {
-      return loadRemoteScript(scriptUri)
+      return await loadRemoteScript(scriptUri)
     }
     return await RendererWorker.readFile(scriptUri)
   } catch (error) {

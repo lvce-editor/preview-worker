@@ -17,6 +17,7 @@ export const updateContent = async (state: PreviewState, uri: string): Promise<P
     if (IsTsxUri.isTsxUri(uri)) {
       const tsxResult = await LoadTsx.loadTsx(state, content)
       return {
+        // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- commands run through ViewletRegistry command wrappers, which only pass the captured state; moving to a latest-state API is a separate refactor
         ...state,
         ...tsxResult,
       }
@@ -29,6 +30,7 @@ export const updateContent = async (state: PreviewState, uri: string): Promise<P
     const scripts = loadJavaScript ? await LoadScriptTags.loadScriptTags(uri, parseResult.scriptTags) : []
     const parsedNodesChildNodeCount = GetParsedNodesChildNodeCount.getParsedNodesChildNodeCount(parsedDom)
     const updatedState = {
+      // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- commands run through ViewletRegistry command wrappers, which only pass the captured state; moving to a latest-state API is a separate refactor
       ...state,
       content,
       css,
@@ -41,7 +43,7 @@ export const updateContent = async (state: PreviewState, uri: string): Promise<P
     }
 
     if (scripts.length > 0) {
-      return LoadScripts.loadScripts(updatedState, content, css, scripts)
+      return await LoadScripts.loadScripts(updatedState, content, css, scripts)
     }
 
     return updatedState
@@ -49,6 +51,7 @@ export const updateContent = async (state: PreviewState, uri: string): Promise<P
     // If file reading or parsing fails, return empty content and parsedDom with error message
     const errorMessage = error instanceof Error ? error.message : 'Unknown error'
     return {
+      // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- commands run through ViewletRegistry command wrappers, which only pass the captured state; moving to a latest-state API is a separate refactor
       ...state,
       content: '',
       css: [],

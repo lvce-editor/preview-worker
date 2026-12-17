@@ -18,10 +18,12 @@ input.onchange = event => {
 
 export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator, Main }) => {
   const tmpDir = await FileSystem.getTmpDir()
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Workspace.setUri', tmpDir)
   const filePath = `${tmpDir}/preview-inline-script.html`
   await FileSystem.writeFile(filePath, createHtml(script))
   await Main.openUri(filePath)
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Layout.showPreview', filePath)
   const status = Locator('.Viewlet.Preview #status')
   await expect(status).toHaveText('ready')
@@ -59,6 +61,7 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator,
   // Close while an editor update may still be pending, then reopen saved content.
   await Editor.setText(createHtml('const input ='))
   await Command.execute('Layout.hidePreview')
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Layout.showPreview', filePath)
   await expect(input).toBeVisible()
   await input.type('blue')

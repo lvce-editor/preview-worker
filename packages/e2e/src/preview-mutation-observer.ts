@@ -9,8 +9,9 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, SideBar
   // arrange
   await SideBar.hide()
   const tmpDir = await FileSystem.getTmpDir()
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Workspace.setUri', tmpDir)
-  const filePath = `${tmpDir}/preview-test-mutation-${Date.now()}.html`
+  const filePath = `${tmpDir}/preview-test-mutation.html`
   const html = `<!DOCTYPE html>
 <html>
 <head>
@@ -31,6 +32,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, SideBar
 </html>`
 
   await FileSystem.writeFile(filePath, html)
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Layout.showPreview', filePath)
   const previewArea = Locator('.Viewlet.Preview')
   await expect(previewArea).toBeVisible()
@@ -40,6 +42,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, SideBar
   const mutationPromise = await Command.execute('Preview.waitForMutation', { selector: '#content', timeout: 5000 })
 
   // act
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Preview.handleClick', '1')
 
   // assert

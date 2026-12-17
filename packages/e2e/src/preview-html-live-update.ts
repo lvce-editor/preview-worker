@@ -4,9 +4,10 @@ export const name = 'preview-html-live-update'
 
 export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator, Main }) => {
   const tmpDir = await FileSystem.getTmpDir()
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Workspace.setUri', tmpDir)
 
-  const uniqueId = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
+  const uniqueId = 'e2e'
   const messageId = `html-message-${uniqueId}`
   const filePath = `${tmpDir}/preview-test-html-live-update-${uniqueId}.html`
   const initialHtml = `<!DOCTYPE html>
@@ -24,6 +25,7 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator,
 
   await FileSystem.writeFile(filePath, initialHtml)
   await Main.openUri(filePath)
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Layout.showPreview', filePath)
 
   const previewArea = Locator('.Viewlet.Preview')

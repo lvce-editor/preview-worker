@@ -5,7 +5,7 @@ import * as States from '../PreviewStates/PreviewStates.ts'
 import { queueRender } from '../QueueRender/QueueRender.ts'
 
 export const render2 = (uid: number, diffResult: readonly number[]): readonly RenderCommand[] | Promise<readonly RenderCommand[]> => {
-  if (!States.get(uid)) {
+  if (!States.getOptional(uid)) {
     return []
   }
   const pendingDiffs = [...new Set([...diffResult, ...Diff2.diff2(uid)])]

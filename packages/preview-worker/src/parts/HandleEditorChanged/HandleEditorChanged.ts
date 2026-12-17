@@ -69,7 +69,7 @@ const updatePreviewFromEditorContent = async (
 const updatePreviewFromEditor = async (previewUid: number, state: PreviewState, getContent: () => Promise<string>): Promise<boolean> => {
   try {
     const content = await getContent()
-    return updatePreviewFromEditorContent(previewUid, state, content)
+    return await updatePreviewFromEditorContent(previewUid, state, content)
   } catch (error) {
     return setPreviewState(previewUid, state, createErrorState(state, error))
   }
@@ -143,6 +143,7 @@ const getUpdatedStateFromContent = async (
 ): Promise<PreviewState> => {
   if (IsTsxUri.isTsxUri(state.uri)) {
     return {
+      // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- commands run through ViewletRegistry command wrappers, which only pass the captured state; moving to a latest-state API is a separate refactor
       ...state,
       ...(await LoadTsx.loadTsx(state, content)),
     }
@@ -153,6 +154,7 @@ const getUpdatedStateFromContent = async (
   const css = await LoadStyleSheets.loadStyleSheets(state.uri, parseResult.styleSheets, state.loadExternalStyleSheets, state.loadStyleElements)
   const scripts = state.loadJavaScript ? await LoadScriptTags.loadScriptTags(state.uri, parseResult.scriptTags, scriptEditorOverride) : []
   const updatedState = {
+    // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- commands run through ViewletRegistry command wrappers, which only pass the captured state; moving to a latest-state API is a separate refactor
     ...state,
     content,
     css,

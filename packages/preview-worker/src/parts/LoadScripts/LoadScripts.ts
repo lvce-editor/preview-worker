@@ -24,6 +24,7 @@ export const loadScripts = async (
   const finalParsedDom = serialized.dom
   const finalParsedNodesChildNodeCount = GetParsedNodesChildNodeCount.getParsedNodesChildNodeCount(finalParsedDom)
   return {
+    // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- commands run through ViewletRegistry command wrappers, which only pass the captured state; moving to a latest-state API is a separate refactor
     ...state,
     content,
     css: finalCss,
