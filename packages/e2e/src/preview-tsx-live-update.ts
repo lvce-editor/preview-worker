@@ -5,9 +5,9 @@ export const name = 'preview-tsx-live-update'
 // Skip reason: Requires the integrated preview’s JSX and TSX transformation fixture.
 export const skip = 1
 
-export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator, Main }) => {
+export const test: Test = async ({ Editor, expect, FileSystem, Locator, Main, Preview, Workspace }) => {
   const tmpDir = await FileSystem.getTmpDir()
-  await Command.execute('Workspace.setUri', tmpDir)
+  await Workspace.setUri(tmpDir)
 
   const filePath = `${tmpDir}/preview-test-tsx-update-${Date.now()}.tsx`
   const initialTsx = `export const Component = () => <p id="tsx-message">Before update</p>`
@@ -15,7 +15,7 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator,
 
   await FileSystem.writeFile(filePath, initialTsx)
   await Main.openUri(filePath)
-  await Command.execute('Layout.showPreview', filePath)
+  await Preview.open(filePath)
 
   const previewArea = Locator('.Viewlet.Preview')
   await expect(previewArea).toBeVisible()

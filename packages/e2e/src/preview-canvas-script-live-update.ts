@@ -21,14 +21,14 @@ const createHtml = (depth: number): string => {
 </html>`
 }
 
-export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator, Main }) => {
+export const test: Test = async ({ Editor, expect, FileSystem, Locator, Main, Preview, Workspace }) => {
   const tmpDir = await FileSystem.getTmpDir()
-  await Command.execute('Workspace.setUri', tmpDir)
+  await Workspace.setUri(tmpDir)
 
   const filePath = `${tmpDir}/preview-canvas-script-live-update.html`
   await FileSystem.writeFile(filePath, createHtml(7))
   await Main.openUri(filePath)
-  await Command.execute('Layout.showPreview', filePath)
+  await Preview.open(filePath)
 
   const previewArea = Locator('.Viewlet.Preview')
   const canvas = previewArea.locator('#tree')

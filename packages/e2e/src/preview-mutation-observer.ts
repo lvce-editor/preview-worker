@@ -5,11 +5,11 @@ export const name = 'preview-mutation-observer'
 // Requires the integrated preview view and its iframe or webview runtime.
 export const skip = 1
 
-export const test: Test = async ({ Command, expect, FileSystem, Locator, SideBar }) => {
+export const test: Test = async ({ Command, expect, FileSystem, Locator, Preview, SideBar, Workspace }) => {
   // arrange
   await SideBar.hide()
   const tmpDir = await FileSystem.getTmpDir()
-  await Command.execute('Workspace.setUri', tmpDir)
+  await Workspace.setUri(tmpDir)
   const filePath = `${tmpDir}/preview-test-mutation-${Date.now()}.html`
   const html = `<!DOCTYPE html>
 <html>
@@ -31,7 +31,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, SideBar
 </html>`
 
   await FileSystem.writeFile(filePath, html)
-  await Command.execute('Layout.showPreview', filePath)
+  await Preview.open(filePath)
   const previewArea = Locator('.Viewlet.Preview')
   await expect(previewArea).toBeVisible()
   const contentDiv = previewArea.locator('#content')
@@ -40,7 +40,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, SideBar
   const mutationPromise = await Command.execute('Preview.waitForMutation', { selector: '#content', timeout: 5000 })
 
   // act
-  await Command.execute('Preview.handleClick', '1')
+  await Preview.handleClick('1')
 
   // assert
   await mutationPromise

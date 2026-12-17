@@ -5,9 +5,9 @@ export const name = 'preview-svg-defs'
 // Skip reason: Requires the integrated preview fixture to render SVG elements.
 export const skip = 1
 
-export const test: Test = async ({ Command, expect, FileSystem, Locator, Main }) => {
+export const test: Test = async ({ expect, FileSystem, Locator, Main, Preview, Workspace }) => {
   const tmpDir = await FileSystem.getTmpDir()
-  await Command.execute('Workspace.setUri', tmpDir)
+  await Workspace.setUri(tmpDir)
 
   const filePath = `${tmpDir}/preview-test-svg-defs.html`
   const html = `<!DOCTYPE html>
@@ -27,7 +27,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main })
 
   await FileSystem.writeFile(filePath, html)
   await Main.openUri(filePath)
-  await Command.execute('Layout.showPreview', filePath)
+  await Preview.open(filePath)
 
   const previewArea = Locator('.Viewlet.Preview')
   await expect(previewArea).toBeVisible()

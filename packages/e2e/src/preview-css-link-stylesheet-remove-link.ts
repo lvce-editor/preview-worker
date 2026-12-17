@@ -5,10 +5,10 @@ export const name = 'preview-css-link-stylesheet-remove-link'
 // Skip reason: Requires the integrated preview and stylesheet fixture.
 export const skip = 1
 
-export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator, Main, SideBar }) => {
+export const test: Test = async ({ Editor, expect, FileSystem, Locator, Main, Preview, SideBar, Workspace }) => {
   const tmpDir = await FileSystem.getTmpDir()
   await SideBar.hide()
-  await Command.execute('Workspace.setUri', tmpDir)
+  await Workspace.setUri(tmpDir)
 
   const filePath = `${tmpDir}/preview-test-css-link-stylesheet-remove-link.html`
   const cssPath = `${tmpDir}/preview-test-css-link-stylesheet-remove-link.css`
@@ -44,7 +44,7 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator,
   ])
   await Main.openUri(filePath)
 
-  await Command.execute('Layout.showPreview', filePath)
+  await Preview.open(filePath)
 
   const previewArea = Locator('.Viewlet.Preview')
   await expect(previewArea).toBeVisible()

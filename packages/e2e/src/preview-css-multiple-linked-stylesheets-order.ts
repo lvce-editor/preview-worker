@@ -2,10 +2,10 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'preview-css-multiple-linked-stylesheets-order'
 
-export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, SideBar }) => {
+export const test: Test = async ({ expect, FileSystem, Locator, Main, Preview, SideBar, Workspace }) => {
   const tmpDir = await FileSystem.getTmpDir()
   await SideBar.hide()
-  await Command.execute('Workspace.setUri', tmpDir)
+  await Workspace.setUri(tmpDir)
 
   const uniqueId = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
   const targetId = `target-${uniqueId}`
@@ -42,7 +42,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, S
   ])
   await Main.openUri(filePath)
 
-  await Command.execute('Layout.showPreview', filePath)
+  await Preview.open(filePath)
 
   const previewArea = Locator('.Viewlet.Preview')
   await expect(previewArea).toBeVisible()

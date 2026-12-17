@@ -16,13 +16,13 @@ input.onchange = event => {
   document.body.style.background = event.target.value
 }`
 
-export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator, Main }) => {
+export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator, Main, Preview, Workspace }) => {
   const tmpDir = await FileSystem.getTmpDir()
-  await Command.execute('Workspace.setUri', tmpDir)
+  await Workspace.setUri(tmpDir)
   const filePath = `${tmpDir}/preview-inline-script.html`
   await FileSystem.writeFile(filePath, createHtml(script))
   await Main.openUri(filePath)
-  await Command.execute('Layout.showPreview', filePath)
+  await Preview.open(filePath)
   const status = Locator('.Viewlet.Preview #status')
   await expect(status).toHaveText('ready')
 
@@ -59,7 +59,7 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator,
   // Close while an editor update may still be pending, then reopen saved content.
   await Editor.setText(createHtml('const input ='))
   await Command.execute('Layout.hidePreview')
-  await Command.execute('Layout.showPreview', filePath)
+  await Preview.open(filePath)
   await expect(input).toBeVisible()
   await input.type('blue')
   await expect(status).toHaveText('blue')

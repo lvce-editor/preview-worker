@@ -6,9 +6,9 @@ const createScript = (branches: number): string => {
   return `document.getElementById('status').setAttribute('data-branches', '${branches}')`
 }
 
-export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator, Main }) => {
+export const test: Test = async ({ Editor, expect, FileSystem, Locator, Main, Preview, Workspace }) => {
   const tmpDir = await FileSystem.getTmpDir()
-  await Command.execute('Workspace.setUri', tmpDir)
+  await Workspace.setUri(tmpDir)
 
   const htmlPath = `${tmpDir}/preview-script-src-live-update.html`
   const scriptPath = `${tmpDir}/preview-script-src-live-update.js`
@@ -24,7 +24,7 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator,
     { content: createScript(127), uri: scriptPath },
   ])
   await Main.openUri(htmlPath)
-  await Command.execute('Layout.showPreview', htmlPath)
+  await Preview.open(htmlPath)
 
   const status = Locator('.Viewlet.Preview #status')
   await expect(status).toHaveAttribute('data-branches', '127')

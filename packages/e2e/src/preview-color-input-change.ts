@@ -5,9 +5,9 @@ export const name = 'preview-color-input-change'
 // Requires matching preview-worker and preview-sandbox-worker releases.
 export const skip = 1
 
-export const test: Test = async ({ Command, expect, FileSystem, Locator, Main }) => {
+export const test: Test = async ({ expect, FileSystem, Locator, Main, Preview, Workspace }) => {
   const tmpDir = await FileSystem.getTmpDir()
-  await Command.execute('Workspace.setUri', tmpDir)
+  await Workspace.setUri(tmpDir)
   const filePath = `${tmpDir}/preview-color-input-change.html`
   const html = `<!doctype html>
 <html lang="en">
@@ -25,7 +25,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main })
 </html>`
   await FileSystem.writeFile(filePath, html)
   await Main.openUri(filePath)
-  await Command.execute('Layout.showPreview', filePath)
+  await Preview.open(filePath)
 
   const previewArea = Locator('.Viewlet.Preview')
   const text = previewArea.locator('#text')

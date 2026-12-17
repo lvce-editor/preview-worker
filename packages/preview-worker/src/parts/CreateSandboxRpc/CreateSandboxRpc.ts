@@ -6,7 +6,7 @@ export const createSandboxRpc = async (): Promise<Rpc> => {
   const sandboxRpc = await LazyTransferMessagePortRpcParent.create({
     commandMap: {},
     send: async (port: MessagePort) =>
-      await RendererWorker.invokeAndTransfer(
+      RendererWorker.invokeAndTransfer(
         'SendMessagePortToExtensionHostWorker.sendMessagePortToPreviewSandBoxWorker',
         port,
         'SandBox.handleMessagePort',

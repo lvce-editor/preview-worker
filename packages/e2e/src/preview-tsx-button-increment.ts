@@ -5,9 +5,9 @@ export const name = 'preview-tsx-button-increment'
 // Requires the integrated preview view and its iframe or webview runtime.
 export const skip = 1
 
-export const test: Test = async ({ Command, expect, FileSystem, Locator, Main }) => {
+export const test: Test = async ({ expect, FileSystem, Locator, Main, Preview, Workspace }) => {
   const tmpDir = await FileSystem.getTmpDir()
-  await Command.execute('Workspace.setUri', tmpDir)
+  await Workspace.setUri(tmpDir)
 
   const filePath = `${tmpDir}/preview-test-tsx-button-${Date.now()}.tsx`
   const tsx = [
@@ -19,7 +19,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main })
 
   await FileSystem.writeFile(filePath, tsx)
   await Main.openUri(filePath)
-  await Command.execute('Layout.showPreview', filePath)
+  await Preview.open(filePath)
 
   const previewArea = Locator('.Viewlet.Preview')
   await expect(previewArea).toBeVisible()
@@ -28,7 +28,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main })
   await expect(button).toBeVisible()
   await expect(button).toContainText('Count: 0')
 
-  await Command.execute('Preview.handleClick', '0')
+  await Preview.handleClick('0')
 
   await expect(button).toContainText('Count: 1')
 }

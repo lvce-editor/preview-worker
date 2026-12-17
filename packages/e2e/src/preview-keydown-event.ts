@@ -5,10 +5,10 @@ export const name = 'preview-keydown-event'
 // Requires the integrated preview view and its iframe or webview runtime.
 export const skip = 1
 
-export const test: Test = async ({ Command, expect, FileSystem, Locator }) => {
+export const test: Test = async ({ expect, FileSystem, Locator, Preview, Workspace }) => {
   // arrange
   const tmpDir = await FileSystem.getTmpDir()
-  await Command.execute('Workspace.setUri', tmpDir)
+  await Workspace.setUri(tmpDir)
   const filePath = `${tmpDir}/preview-test-keydown.html`
   const html = `<!DOCTYPE html>
 <html>
@@ -29,7 +29,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator }) => {
 </html>`
 
   await FileSystem.writeFile(filePath, html)
-  await Command.execute('Layout.showPreview', filePath)
+  await Preview.open(filePath)
   const previewArea = Locator('.Viewlet.Preview')
   await expect(previewArea).toBeVisible()
   const input = previewArea.locator('#textInput')
@@ -39,7 +39,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator }) => {
   await expect(output).toHaveText('No key pressed')
 
   // act
-  await Command.execute('Preview.handleKeyDown', '0', 'a', 65)
+  await Preview.handleKeyDown('0', 'a', 65)
 
   // assert
   await expect(output).toHaveText('Key pressed: a')

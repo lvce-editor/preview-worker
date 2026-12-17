@@ -5,9 +5,9 @@ export const name = 'preview-supported-html-elements'
 // Skip reason: Requires the integrated HTML preview fixture.
 export const skip = 1
 
-export const test: Test = async ({ Command, expect, FileSystem, Locator, Main }) => {
+export const test: Test = async ({ expect, FileSystem, Locator, Main, Preview, Workspace }) => {
   const tmpDir = await FileSystem.getTmpDir()
-  await Command.execute('Workspace.setUri', tmpDir)
+  await Workspace.setUri(tmpDir)
 
   const filePath = `${tmpDir}/preview-test-supported-elements.html`
   const html = `<!DOCTYPE html>
@@ -145,7 +145,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main })
   await FileSystem.writeFile(filePath, html)
   await Main.openUri(filePath)
 
-  await Command.execute('Layout.showPreview', filePath)
+  await Preview.open(filePath)
 
   const previewArea = Locator('.Viewlet.Preview')
   await expect(previewArea).toBeVisible()

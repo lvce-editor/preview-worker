@@ -2,16 +2,16 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'preview-element-em-i'
 
-export const test: Test = async ({ Command, expect, FileSystem, Locator, Main }) => {
+export const test: Test = async ({ expect, FileSystem, Locator, Main, Preview, Workspace }) => {
   const tmpDir = await FileSystem.getTmpDir()
-  await Command.execute('Workspace.setUri', tmpDir)
+  await Workspace.setUri(tmpDir)
   const filePath = `${tmpDir}/preview-element-em-i.html`
   await FileSystem.writeFile(
     filePath,
     '<!DOCTYPE html><html><body><p id="parent" class="copy">before <em id="emphasis" class="em">emphasis</em> middle <i id="italic" class="i">italic</i> after</p></body></html>',
   )
   await Main.openUri(filePath)
-  await Command.execute('Layout.showPreview', filePath)
+  await Preview.open(filePath)
 
   const preview = Locator('.Viewlet.Preview')
   const paragraph = preview.locator('p#parent.copy')

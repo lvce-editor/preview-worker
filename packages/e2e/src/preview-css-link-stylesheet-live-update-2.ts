@@ -2,10 +2,10 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'preview-css-link-stylesheet-live-update-2'
 
-export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator, Main }) => {
+export const test: Test = async ({ Editor, expect, FileSystem, Locator, Main, Preview, Workspace }) => {
   // arrange
   const tmpDir = await FileSystem.getTmpDir()
-  await Command.execute('Workspace.setUri', tmpDir)
+  await Workspace.setUri(tmpDir)
   const uniqueId = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
   const cssFileName = `preview-test-css-link-stylesheet-live-update-${uniqueId}.css`
   const targetId = `target-${uniqueId}`
@@ -37,7 +37,7 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator,
   ])
   await Main.openUri(filePath)
 
-  await Command.execute('Layout.showPreview', filePath)
+  await Preview.open(filePath)
 
   const previewArea = Locator('.Viewlet.Preview')
   await expect(previewArea).toBeVisible()

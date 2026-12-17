@@ -5,10 +5,10 @@ export const name = 'preview-css-link-stylesheet-root-after-click'
 // Requires the integrated preview view and its iframe or webview runtime.
 export const skip = 1
 
-export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, SideBar }) => {
+export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, Preview, SideBar, Workspace }) => {
   const tmpDir = await FileSystem.getTmpDir()
   await SideBar.hide()
-  await Command.execute('Workspace.setUri', tmpDir)
+  await Workspace.setUri(tmpDir)
 
   const filePath = `${tmpDir}/preview-test-css-link-stylesheet-root-after-click.html`
   const cssPath = `${tmpDir}/preview-test-css-link-stylesheet-root-after-click.css`
@@ -40,7 +40,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, S
   ])
   await Main.openUri(filePath)
 
-  await Command.execute('Layout.showPreview', filePath)
+  await Preview.open(filePath)
 
   const previewArea = Locator('.Viewlet.Preview')
   await expect(previewArea).toBeVisible()
@@ -51,7 +51,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, S
   await expect(target).toHaveCSS('color', 'rgb(255, 0, 0)')
 
   const mutationPromise = Command.execute('Preview.waitForMutation', { selector: '#target', timeout: 5000 })
-  await Command.execute('Preview.handleClick', '1')
+  await Preview.handleClick('1')
   await mutationPromise
 
   await expect(target).toHaveText('Game started')

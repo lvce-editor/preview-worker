@@ -2,9 +2,9 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'preview-document-keydown-event'
 
-export const test: Test = async ({ Command, expect, FileSystem, Locator }) => {
+export const test: Test = async ({ expect, FileSystem, Locator, Preview, Workspace }) => {
   const tmpDir = await FileSystem.getTmpDir()
-  await Command.execute('Workspace.setUri', tmpDir)
+  await Workspace.setUri(tmpDir)
   const filePath = `${tmpDir}/preview-document-keydown-event.html`
   const html = `<!doctype html>
 <html>
@@ -23,7 +23,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator }) => {
 </html>`
 
   await FileSystem.writeFile(filePath, html)
-  await Command.execute('Layout.showPreview', filePath)
+  await Preview.open(filePath)
 
   const previewArea = Locator('.Viewlet.Preview')
   const canvas = previewArea.locator('#game')
@@ -31,7 +31,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator }) => {
   await expect(canvas).toBeVisible()
   await expect(status).toHaveText('Ready')
 
-  await Command.execute('Preview.handleKeyDown', '', ' ', 'Space')
+  await Preview.handleKeyDown('', ' ', 'Space')
 
   await expect(status).toHaveText('Flying')
 }

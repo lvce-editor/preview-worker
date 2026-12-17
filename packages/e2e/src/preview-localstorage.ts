@@ -5,10 +5,10 @@ export const name = 'preview-localstorage'
 // Requires the integrated preview view and its iframe or webview runtime.
 export const skip = 1
 
-export const test: Test = async ({ Command, expect, FileSystem, Locator, Main }) => {
+export const test: Test = async ({ expect, FileSystem, Locator, Main, Preview, Workspace }) => {
   // arrange
   const tmpDir = await FileSystem.getTmpDir()
-  await Command.execute('Workspace.setUri', tmpDir)
+  await Workspace.setUri(tmpDir)
   const filePath = `${tmpDir}/preview-test-localstorage.html`
   const html = `<!DOCTYPE html>
 <html>
@@ -55,7 +55,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main })
   await Main.openUri(filePath)
 
   // act & assert - Open preview
-  await Command.execute('Layout.showPreview', filePath)
+  await Preview.open(filePath)
   const previewArea = Locator('.Viewlet.Preview')
   await expect(previewArea).toBeVisible()
   const resultDiv = previewArea.locator('#result')
@@ -65,22 +65,22 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main })
   // Test setting an item
   const setBtn = previewArea.locator('#setBtn')
   await expect(setBtn).toBeVisible()
-  await Command.execute('Preview.handleClick', '1')
+  await Preview.handleClick('1')
   await expect(resultDiv).toContainText('item set')
 
   // Test getting the item back
   const getBtn = previewArea.locator('#getBtn')
   await expect(getBtn).toBeVisible()
-  await Command.execute('Preview.handleClick', '2')
+  await Preview.handleClick('2')
   await expect(resultDiv).toContainText('testValue')
 
   // Test clearing localStorage
   const clearBtn = previewArea.locator('#clearBtn')
   await expect(clearBtn).toBeVisible()
-  await Command.execute('Preview.handleClick', '3')
+  await Preview.handleClick('3')
   await expect(resultDiv).toContainText('cleared')
 
   // Verify it's actually cleared by trying to get the item again
-  await Command.execute('Preview.handleClick', '2')
+  await Preview.handleClick('2')
   await expect(resultDiv).toContainText('not found')
 }

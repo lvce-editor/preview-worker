@@ -5,9 +5,9 @@ export const name = 'preview-script-src-relative'
 // Skip reason: Requires the integrated HTML preview fixture.
 export const skip = 1
 
-export const test: Test = async ({ Command, expect, FileSystem, Locator, Main }) => {
+export const test: Test = async ({ expect, FileSystem, Locator, Main, Preview, Workspace }) => {
   const tmpDir = await FileSystem.getTmpDir()
-  await Command.execute('Workspace.setUri', tmpDir)
+  await Workspace.setUri(tmpDir)
 
   const htmlPath = `${tmpDir}/preview-test-script-src-relative.html`
   const scriptPath = `${tmpDir}/preview-test-script-src-relative.js`
@@ -35,7 +35,7 @@ if (statusNode) {
   ])
   await Main.openUri(htmlPath)
 
-  await Command.execute('Layout.showPreview', htmlPath)
+  await Preview.open(htmlPath)
 
   const previewArea = Locator('.Viewlet.Preview')
   await expect(previewArea).toBeVisible()

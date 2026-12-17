@@ -5,10 +5,10 @@ export const name = 'preview-canvas-resize'
 // Requires the integrated preview view and its iframe or webview runtime.
 export const skip = 1
 
-export const test: Test = async ({ Command, expect, FileSystem, Locator }) => {
+export const test: Test = async ({ Command, expect, FileSystem, Locator, Preview, Workspace }) => {
   // arrange
   const tmpDir = await FileSystem.getTmpDir()
-  await Command.execute('Workspace.setUri', tmpDir)
+  await Workspace.setUri(tmpDir)
   const filePath = `${tmpDir}/preview-test-canvas-resize.html`
   const html = `<!DOCTYPE html>
 <html>
@@ -58,7 +58,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator }) => {
 </html>`
 
   await FileSystem.writeFile(filePath, html)
-  await Command.execute('Layout.showPreview', filePath)
+  await Preview.open(filePath)
   const previewArea = Locator('.Viewlet.Preview')
   await expect(previewArea).toBeVisible()
   const heading = previewArea.locator('h2')
@@ -73,7 +73,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator }) => {
   const mutationPromise = Command.execute('Preview.waitForMutation')
 
   // act
-  await Command.execute('Preview.handleClick', '2')
+  await Preview.handleClick('2')
 
   // assert
   await mutationPromise
