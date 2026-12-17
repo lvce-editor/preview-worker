@@ -9,7 +9,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, SideBar
   // arrange
   await SideBar.hide()
   const tmpDir = await FileSystem.getTmpDir()
-  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright has no typed Workspace.setUri
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Workspace.setUri', tmpDir)
   const filePath = `${tmpDir}/preview-test-mutation-${Date.now()}.html`
   const html = `<!DOCTYPE html>
@@ -32,7 +32,8 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, SideBar
 </html>`
 
   await FileSystem.writeFile(filePath, html)
-  await Preview.open(filePath)
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  await Command.execute('Layout.showPreview', filePath)
   const previewArea = Locator('.Viewlet.Preview')
   await expect(previewArea).toBeVisible()
   const contentDiv = previewArea.locator('#content')
@@ -41,7 +42,8 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, SideBar
   const mutationPromise = await Command.execute('Preview.waitForMutation', { selector: '#content', timeout: 5000 })
 
   // act
-  await Preview.handleClick('1')
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  await Command.execute('Preview.handleClick', '1')
 
   // assert
   await mutationPromise

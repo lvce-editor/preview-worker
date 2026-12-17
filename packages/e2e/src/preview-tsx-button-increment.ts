@@ -7,7 +7,7 @@ export const skip = 1
 
 export const test: Test = async ({ Command, expect, FileSystem, Locator, Main }) => {
   const tmpDir = await FileSystem.getTmpDir()
-  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright has no typed Workspace.setUri
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Workspace.setUri', tmpDir)
 
   const filePath = `${tmpDir}/preview-test-tsx-button-${Date.now()}.tsx`
@@ -20,7 +20,8 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main })
 
   await FileSystem.writeFile(filePath, tsx)
   await Main.openUri(filePath)
-  await Preview.open(filePath)
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  await Command.execute('Layout.showPreview', filePath)
 
   const previewArea = Locator('.Viewlet.Preview')
   await expect(previewArea).toBeVisible()
@@ -29,7 +30,8 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main })
   await expect(button).toBeVisible()
   await expect(button).toContainText('Count: 0')
 
-  await Preview.handleClick('0')
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  await Command.execute('Preview.handleClick', '0')
 
   await expect(button).toContainText('Count: 1')
 }

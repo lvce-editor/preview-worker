@@ -8,7 +8,7 @@ const createScript = (branches: number): string => {
 
 export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator, Main }) => {
   const tmpDir = await FileSystem.getTmpDir()
-  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright has no typed Workspace.setUri
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Workspace.setUri', tmpDir)
 
   const htmlPath = `${tmpDir}/preview-script-src-live-update.html`
@@ -25,7 +25,8 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator,
     { content: createScript(127), uri: scriptPath },
   ])
   await Main.openUri(htmlPath)
-  await Preview.open(htmlPath)
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  await Command.execute('Layout.showPreview', htmlPath)
 
   const status = Locator('.Viewlet.Preview #status')
   await expect(status).toHaveAttribute('data-branches', '127')
