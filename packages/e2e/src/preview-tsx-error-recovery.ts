@@ -10,7 +10,7 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator,
   // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Workspace.setUri', tmpDir)
 
-  const filePath = `${tmpDir}/preview-test-tsx-error-recovery-${Date.now()}.tsx`
+  const filePath = `${tmpDir}/preview-test-tsx-error-recovery.tsx`
   const invalidTsx = `export const NotComponent = () => <div id="tsx-valid">should not render</div>`
   const validTsx = `export const Component = () => <div id="tsx-valid">rendered after fix</div>`
 

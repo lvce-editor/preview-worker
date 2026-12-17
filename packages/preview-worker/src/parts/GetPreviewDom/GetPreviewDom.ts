@@ -32,7 +32,7 @@ export const getPreviewDom = (state: PreviewState): readonly VirtualDomNode[] =>
   }
 
   // If parsedDom is available, render it as children of the wrapper
-  if (parsedDom && parsedDom.length > 0) {
+  if (parsedDom.length > 0) {
     return [
       previewNode,
       {

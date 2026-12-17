@@ -1,13 +1,15 @@
-type CallbackMap = Record<number, () => void>
+type CallbackMap = Record<number, (() => void) | undefined>
 
-const callbacks: Record<string, CallbackMap> = Object.create(null)
+const callbacks: Record<string, CallbackMap | undefined> = Object.create(null)
 
 export const register = (type: string, id: number, callback: () => void): void => {
-  callbacks[type] ||= Object.create(null)
-  callbacks[type][id] = callback
+  const map: CallbackMap = callbacks[type] ?? Object.create(null)
+  callbacks[type] = map
+  map[id] = callback
 }
 export const has = (type: string, id: number): boolean => {
-  return type in callbacks && id in callbacks[type]
+  const map = callbacks[type]
+  return map !== undefined && id in map
 }
 
 export const resolve = (type: string, id: number): void => {

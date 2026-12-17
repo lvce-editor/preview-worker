@@ -1,10 +1,14 @@
-import { expect, jest, test } from '@jest/globals'
+import { beforeEach, expect, jest, test } from '@jest/globals'
 import { EditorWorker, RendererWorker } from '@lvce-editor/rpc-registry'
 import { setImmediate } from 'node:timers/promises'
 import { commandMap } from '../src/parts/CommandMap/CommandMap.ts'
 import { createDefaultState } from '../src/parts/CreateDefaultState/CreateDefaultState.ts'
 import * as PreviewStates from '../src/parts/PreviewStates/PreviewStates.ts'
 import { createSandboxRpcMock } from '../test-fixtures/CreateSandboxRpcMock.ts'
+
+beforeEach(() => {
+  PreviewStates.clear()
+})
 
 test('editor change notification completes while the preview is still rendering', async () => {
   const uid = 9100

@@ -30,14 +30,17 @@ const isTagSelector = (selector: string): boolean => {
 const hasMatchingSelector = (dom: readonly VirtualDomNode[], selector: string): boolean => {
   if (selector.startsWith('#')) {
     const id = selector.slice(1)
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- the serialized DOM arrives over RPC from the sandbox and is not validated
     return dom.some((node) => node && typeof node === 'object' && node.id === id)
   }
   if (selector.startsWith('.')) {
     const className = selector.slice(1)
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- the serialized DOM arrives over RPC from the sandbox and is not validated
     return dom.some((node) => node && typeof node === 'object' && hasClass(node.className, className))
   }
   if (isTagSelector(selector)) {
     const tag = getVirtualDomTag(selector.toLowerCase())
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- the serialized DOM arrives over RPC from the sandbox and is not validated
     return dom.some((node) => node && typeof node === 'object' && node.type === tag)
   }
   throw new Error(`Unsupported selector "${selector}". Supported selectors: #id, .class, tag`)
@@ -61,7 +64,7 @@ const waitForSelector = async (state: PreviewState, selector: string, timeout: n
 export const waitForMutation = async (state: PreviewState, options?: WaitForMutationOptions): Promise<PreviewState> => {
   const selector = options?.selector
   if (selector) {
-    const timeout = options?.timeout ?? defaultTimeout
+    const timeout = options.timeout ?? defaultTimeout
     await waitForSelector(state, selector, timeout)
     return state
   }

@@ -10,7 +10,7 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator,
   // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Workspace.setUri', tmpDir)
 
-  const filePath = `${tmpDir}/preview-test-tsx-update-${Date.now()}.tsx`
+  const filePath = `${tmpDir}/preview-test-tsx-update.tsx`
   const initialTsx = `export const Component = () => <p id="tsx-message">Before update</p>`
   const updatedTsx = `export const Component = () => <p id="tsx-message">After update</p>`
 

@@ -10,7 +10,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main })
   // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Workspace.setUri', tmpDir)
 
-  const filePath = `${tmpDir}/preview-test-jsx-basic-${Date.now()}.jsx`
+  const filePath = `${tmpDir}/preview-test-jsx-basic.jsx`
   const jsx = `export const Component = () => <h1 id="jsx-heading">Hello from JSX</h1>`
 
   await FileSystem.writeFile(filePath, jsx)

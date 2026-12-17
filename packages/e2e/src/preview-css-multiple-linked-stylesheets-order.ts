@@ -8,7 +8,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, S
   // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Workspace.setUri', tmpDir)
 
-  const uniqueId = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
+  const uniqueId = 'e2e'
   const targetId = `target-${uniqueId}`
   const firstCssFileName = `preview-test-multiple-stylesheets-first-${uniqueId}.css`
   const secondCssFileName = `preview-test-multiple-stylesheets-second-${uniqueId}.css`
