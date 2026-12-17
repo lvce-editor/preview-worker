@@ -5,9 +5,10 @@ export const name = 'preview-color-input-change'
 // Requires matching preview-worker and preview-sandbox-worker releases.
 export const skip = 1
 
-export const test: Test = async ({ expect, FileSystem, Locator, Main, Preview, Workspace }) => {
+export const test: Test = async ({ Command, expect, FileSystem, Locator, Main }) => {
   const tmpDir = await FileSystem.getTmpDir()
-  await Workspace.setUri(tmpDir)
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright has no typed Workspace.setUri
+  await Command.execute('Workspace.setUri', tmpDir)
   const filePath = `${tmpDir}/preview-color-input-change.html`
   const html = `<!doctype html>
 <html lang="en">

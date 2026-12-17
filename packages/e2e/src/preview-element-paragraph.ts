@@ -2,9 +2,10 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'preview-element-paragraph'
 
-export const test: Test = async ({ expect, FileSystem, Locator, Main, Preview, Workspace }) => {
+export const test: Test = async ({ Command, expect, FileSystem, Locator, Main }) => {
   const tmpDir = await FileSystem.getTmpDir()
-  await Workspace.setUri(tmpDir)
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright has no typed Workspace.setUri
+  await Command.execute('Workspace.setUri', tmpDir)
   const filePath = `${tmpDir}/preview-element-paragraph.html`
   await FileSystem.writeFile(filePath, '<!DOCTYPE html><html><body><p id="target-paragraph" lang="en">Preview paragraph</p></body></html>')
   await Main.openUri(filePath)

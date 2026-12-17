@@ -2,10 +2,11 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'preview-css-multiple-linked-stylesheets-order'
 
-export const test: Test = async ({ expect, FileSystem, Locator, Main, Preview, SideBar, Workspace }) => {
+export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, SideBar }) => {
   const tmpDir = await FileSystem.getTmpDir()
   await SideBar.hide()
-  await Workspace.setUri(tmpDir)
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright has no typed Workspace.setUri
+  await Command.execute('Workspace.setUri', tmpDir)
 
   const uniqueId = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
   const targetId = `target-${uniqueId}`
