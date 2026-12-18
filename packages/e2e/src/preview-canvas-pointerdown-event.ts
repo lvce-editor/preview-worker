@@ -31,6 +31,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator }) => {
   await expect(canvas).toBeVisible()
   await expect(status).toHaveText('Ready')
 
+  // eslint-disable-next-line @typescript-eslint/no-deprecated -- exercise the preview DOM event bridge under test
   await canvas.dispatchEvent('pointerdown', {
     bubbles: true,
     clientX: 20,

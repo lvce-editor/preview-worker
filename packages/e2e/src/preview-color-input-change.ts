@@ -34,6 +34,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main })
   const colorPicker = previewArea.locator('#colorPicker')
   await expect(text).toHaveCSS('color', 'rgb(0, 0, 0)')
 
+  // eslint-disable-next-line @typescript-eslint/no-deprecated -- exercise the preview DOM event bridge under test
   await colorPicker.dispatchEvent('change', { bubbles: true } as unknown as string)
 
   await expect(text).toHaveCSS('color', 'rgb(255, 0, 0)')

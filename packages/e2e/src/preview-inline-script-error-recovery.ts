@@ -32,7 +32,7 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator,
   let hasSyntaxError = false
   // eslint-disable-next-line e2e/no-manual-retry -- The test runner only polls DOM locators, while preview diagnostics are queried through a command.
   for (let i = 0; i < 40; i++) {
-    const diagnostics = await Command.execute('Preview.getRuntimeDiagnostics')
+    const diagnostics = await Command.execute<{ readonly errorCount: number }>('Preview.getRuntimeDiagnostics')
     if (diagnostics.errorCount > 0) {
       hasSyntaxError = true
       break
@@ -52,8 +52,10 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator,
   const input = Locator('.Viewlet.Preview #color')
   const body = Locator('.Viewlet.Preview .Body')
   await expect(input).toBeVisible()
+  // eslint-disable-next-line @typescript-eslint/no-deprecated -- exercise the preview DOM event bridge under test
   await input.type('green')
   await expect(status).toHaveText('green')
+  // eslint-disable-next-line @typescript-eslint/no-deprecated -- exercise the preview DOM event bridge under test
   await input.dispatchEvent('change', { bubbles: true } as unknown as string)
   await expect(status).toHaveText('changed')
   await expect(body).toHaveCSS('background-color', 'rgb(0, 128, 0)')
@@ -64,6 +66,7 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator,
   // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Layout.showPreview', filePath)
   await expect(input).toBeVisible()
+  // eslint-disable-next-line @typescript-eslint/no-deprecated -- exercise the preview DOM event bridge under test
   await input.type('blue')
   await expect(status).toHaveText('blue')
 }
