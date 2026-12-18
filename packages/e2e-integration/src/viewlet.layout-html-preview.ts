@@ -37,6 +37,7 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator,
 
   await Command.execute('Layout.showPreview', long)
   const bottomMarker = preview.locator('#bottom-marker')
+  // eslint-disable-next-line @typescript-eslint/no-deprecated -- exercise the preview DOM event bridge under test
   await bottomMarker.hover()
   await expect(bottomMarker).toBeVisible()
 }
