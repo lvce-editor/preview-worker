@@ -6,7 +6,7 @@ import * as DiffType from '../src/parts/DiffType/DiffType.ts'
 test('diff should return empty array when states are equal', () => {
   const state = createDefaultState()
   const result = Diff.diff(state, state)
-  expect(result).toEqual([])
+  expect(result).toStrictEqual([])
 })
 
 test('diff should return RenderIncremental when non-css state changed', () => {
@@ -24,7 +24,7 @@ test('diff should return RenderIncremental when non-css state changed', () => {
   }
 
   const result = Diff.diff(oldState, newState)
-  expect(result).toEqual([DiffType.RenderIncremental])
+  expect(result).toStrictEqual([DiffType.RenderIncremental])
 })
 
 test('diff should return RenderIncremental and RenderCss when css changed', () => {
@@ -39,5 +39,5 @@ test('diff should return RenderIncremental and RenderCss when css changed', () =
   }
 
   const result = Diff.diff(oldState, newState)
-  expect(result).toEqual([DiffType.RenderIncremental, DiffType.RenderCss])
+  expect(result).toStrictEqual([DiffType.RenderIncremental, DiffType.RenderCss])
 })

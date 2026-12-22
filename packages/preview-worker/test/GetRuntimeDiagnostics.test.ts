@@ -35,7 +35,7 @@ test('returns empty diagnostics when the preview has no scripts', async () => {
     uid: 18,
   }
 
-  await expect(getRuntimeDiagnostics(state)).resolves.toEqual({
+  await expect(getRuntimeDiagnostics(state)).resolves.toStrictEqual({
     entries: [],
     errorCount: 0,
   })

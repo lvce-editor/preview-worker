@@ -20,7 +20,7 @@ test('getOffscreenCanvas should invoke RendererWorker with correct parameters', 
 
   await getOffscreenCanvas(state, 0, 0, 0)
 
-  expect(mockRpc.invocations).toEqual([['OffscreenCanvas.createForPreview', 0, 0, 0]])
+  expect(mockRpc.invocations).toStrictEqual([['OffscreenCanvas.createForPreview', 0, 0, 0]])
 })
 
 test('getOffscreenCanvas should store callback rpc and execute callback', async () => {
@@ -35,7 +35,7 @@ test('getOffscreenCanvas should store callback rpc and execute callback', async 
 
   await getOffscreenCanvas(state, 1, 100, 200)
 
-  expect(mockRpc.invocations).toEqual([['OffscreenCanvas.createForPreview', 1, 100, 200]])
+  expect(mockRpc.invocations).toStrictEqual([['OffscreenCanvas.createForPreview', 1, 100, 200]])
   expect(invokeAndTransfer).toHaveBeenCalledTimes(1)
   expect(invokeAndTransfer).toHaveBeenCalledWith('SandBox.executeCallback', 1, 'arg-1', 'arg-2')
 })
@@ -50,5 +50,5 @@ test('getOffscreenCanvas should propagate errors from RendererWorker', async () 
   })
 
   await expect(getOffscreenCanvas(state, 2, 0, 0)).rejects.toThrow(testError)
-  expect(mockRpc.invocations).toEqual([['OffscreenCanvas.createForPreview', 2, 0, 0]])
+  expect(mockRpc.invocations).toStrictEqual([['OffscreenCanvas.createForPreview', 2, 0, 0]])
 })

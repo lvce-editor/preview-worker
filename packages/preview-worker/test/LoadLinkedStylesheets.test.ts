@@ -14,8 +14,8 @@ test('loadLinkedStylesheets should load local relative stylesheets', async () =>
 
   const result = await LoadLinkedStylesheets.loadLinkedStylesheets('/tmp/index.html', ['./app.css'])
 
-  expect(result).toEqual(['body { color: red; }'])
-  expect(mockRpc.invocations).toEqual([['FileSystem.readFile', '/tmp/app.css']])
+  expect(result).toStrictEqual(['body { color: red; }'])
+  expect(mockRpc.invocations).toStrictEqual([['FileSystem.readFile', '/tmp/app.css']])
 })
 
 test('loadLinkedStylesheets should ignore external stylesheets', async () => {
@@ -27,8 +27,8 @@ test('loadLinkedStylesheets should ignore external stylesheets', async () => {
 
   const result = await LoadLinkedStylesheets.loadLinkedStylesheets('/tmp/index.html', ['https://example.com/app.css'])
 
-  expect(result).toEqual([])
-  expect(mockRpc.invocations).toEqual([])
+  expect(result).toStrictEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })
 
 test('loadLinkedStylesheets should block absolute filesystem stylesheet paths', async () => {
@@ -40,8 +40,8 @@ test('loadLinkedStylesheets should block absolute filesystem stylesheet paths', 
 
   const result = await LoadLinkedStylesheets.loadLinkedStylesheets('/tmp/index.html', ['/tmp/app.css'])
 
-  expect(result).toEqual([])
-  expect(mockRpc.invocations).toEqual([])
+  expect(result).toStrictEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })
 
 test('loadLinkedStylesheets should continue when stylesheet is missing', async () => {
@@ -56,8 +56,8 @@ test('loadLinkedStylesheets should continue when stylesheet is missing', async (
 
   const result = await LoadLinkedStylesheets.loadLinkedStylesheets('/tmp/index.html', ['./missing.css', './present.css'])
 
-  expect(result).toEqual(['h1 { color: blue; }'])
-  expect(mockRpc.invocations).toEqual([
+  expect(result).toStrictEqual(['h1 { color: blue; }'])
+  expect(mockRpc.invocations).toStrictEqual([
     ['FileSystem.readFile', '/tmp/missing.css'],
     ['FileSystem.readFile', '/tmp/present.css'],
   ])
@@ -75,8 +75,8 @@ test('loadLinkedStylesheets should resolve relative stylesheets from memfs docum
 
   const result = await LoadLinkedStylesheets.loadLinkedStylesheets('memfs://workspace/index.html', ['./app.css'])
 
-  expect(result).toEqual(['body { color: green; }'])
-  expect(mockRpc.invocations).toEqual([['FileSystem.readFile', 'memfs://workspace/app.css']])
+  expect(result).toStrictEqual(['body { color: green; }'])
+  expect(mockRpc.invocations).toStrictEqual([['FileSystem.readFile', 'memfs://workspace/app.css']])
 })
 
 test('loadLinkedStylesheets should allow absolute custom scheme stylesheet uris', async () => {
@@ -91,6 +91,6 @@ test('loadLinkedStylesheets should allow absolute custom scheme stylesheet uris'
 
   const result = await LoadLinkedStylesheets.loadLinkedStylesheets('/tmp/index.html', ['memfs://workspace/theme.css'])
 
-  expect(result).toEqual(['h1 { color: purple; }'])
-  expect(mockRpc.invocations).toEqual([['FileSystem.readFile', 'memfs://workspace/theme.css']])
+  expect(result).toStrictEqual(['h1 { color: purple; }'])
+  expect(mockRpc.invocations).toStrictEqual([['FileSystem.readFile', 'memfs://workspace/theme.css']])
 })

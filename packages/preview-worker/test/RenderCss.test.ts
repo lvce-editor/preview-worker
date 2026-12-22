@@ -10,7 +10,7 @@ test('renderCss resolves viewport units against the preview container', () => {
     uid: 7,
   }
 
-  expect(renderCss(oldState, newState)).toEqual([
+  expect(renderCss(oldState, newState)).toStrictEqual([
     'Viewlet.setCss',
     7,
     '.Preview { container-type: size; }\n.Preview canvas {  display: block; width: 100cqw; height: 100cqh;  }',
@@ -25,7 +25,7 @@ test('renderCss preserves viewport-like text in strings and comments', () => {
     uid: 8,
   }
 
-  expect(renderCss(oldState, newState)).toEqual([
+  expect(renderCss(oldState, newState)).toStrictEqual([
     'Viewlet.setCss',
     8,
     '.Preview { container-type: size; }\n.Preview .label::before {  content: "100vw"; /* 100vh */ width: 50cqw;  }',

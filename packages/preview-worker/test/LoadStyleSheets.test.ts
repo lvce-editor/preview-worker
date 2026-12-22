@@ -23,8 +23,8 @@ test('loadStyleSheets should preserve style and link order', async () => {
     true,
   )
 
-  expect(result).toEqual(['#target { color: blue; }', '#target { color: red; }', '#target { font-weight: bold; }'])
-  expect(mockRpc.invocations).toEqual([['FileSystem.readFile', '/tmp/app.css']])
+  expect(result).toStrictEqual(['#target { color: blue; }', '#target { color: red; }', '#target { font-weight: bold; }'])
+  expect(mockRpc.invocations).toStrictEqual([['FileSystem.readFile', '/tmp/app.css']])
 })
 
 test('loadStyleSheets should skip style entries when style elements are disabled', async () => {
@@ -47,8 +47,8 @@ test('loadStyleSheets should skip style entries when style elements are disabled
     false,
   )
 
-  expect(result).toEqual(['body { color: green; }'])
-  expect(mockRpc.invocations).toEqual([['FileSystem.readFile', '/tmp/app.css']])
+  expect(result).toStrictEqual(['body { color: green; }'])
+  expect(mockRpc.invocations).toStrictEqual([['FileSystem.readFile', '/tmp/app.css']])
 })
 
 test('loadStyleSheets should skip link entries when external stylesheets are disabled', async () => {
@@ -68,8 +68,8 @@ test('loadStyleSheets should skip link entries when external stylesheets are dis
     true,
   )
 
-  expect(result).toEqual(['body { color: red; }'])
-  expect(mockRpc.invocations).toEqual([])
+  expect(result).toStrictEqual(['body { color: red; }'])
+  expect(mockRpc.invocations).toStrictEqual([])
 })
 
 test('loadStyleSheets should block absolute filesystem stylesheet links', async () => {
@@ -89,6 +89,6 @@ test('loadStyleSheets should block absolute filesystem stylesheet links', async 
     true,
   )
 
-  expect(result).toEqual(['body { color: red; }'])
-  expect(mockRpc.invocations).toEqual([])
+  expect(result).toStrictEqual(['body { color: red; }'])
+  expect(mockRpc.invocations).toStrictEqual([])
 })

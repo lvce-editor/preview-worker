@@ -10,7 +10,7 @@ const getTokens = (html: string): Array<{ text: string; type: number }> => {
 // Basic script tag tokenization
 test('tokenizeHtml should tokenize empty script tag', () => {
   const tokens = getTokens('<script></script>')
-  expect(tokens).toEqual([
+  expect(tokens).toStrictEqual([
     { text: '<', type: HtmlTokenType.OpeningAngleBracket },
     { text: 'script', type: HtmlTokenType.TagNameStart },
     { text: '>', type: HtmlTokenType.ClosingAngleBracket },
@@ -23,7 +23,7 @@ test('tokenizeHtml should tokenize empty script tag', () => {
 
 test('tokenizeHtml should tokenize script with simple content', () => {
   const tokens = getTokens('<script>alert("hello")</script>')
-  expect(tokens).toEqual([
+  expect(tokens).toStrictEqual([
     { text: '<', type: HtmlTokenType.OpeningAngleBracket },
     { text: 'script', type: HtmlTokenType.TagNameStart },
     { text: '>', type: HtmlTokenType.ClosingAngleBracket },
@@ -38,7 +38,7 @@ test('tokenizeHtml should tokenize script with simple content', () => {
 // Critical test: JS with < operator should not break
 test('tokenizeHtml should handle script content containing less-than operator', () => {
   const tokens = getTokens('<script>if (a < b) { alert("hi") }</script>')
-  expect(tokens).toEqual([
+  expect(tokens).toStrictEqual([
     { text: '<', type: HtmlTokenType.OpeningAngleBracket },
     { text: 'script', type: HtmlTokenType.TagNameStart },
     { text: '>', type: HtmlTokenType.ClosingAngleBracket },
@@ -120,8 +120,8 @@ test.each([
 
 test('tokenizeHtml should handle script with attributes', () => {
   const tokens = getTokens('<script type="module">console.log("hi")</script>')
-  expect(tokens[0]).toEqual({ text: '<', type: HtmlTokenType.OpeningAngleBracket })
-  expect(tokens[1]).toEqual({ text: 'script', type: HtmlTokenType.TagNameStart })
+  expect(tokens[0]).toStrictEqual({ text: '<', type: HtmlTokenType.OpeningAngleBracket })
+  expect(tokens[1]).toStrictEqual({ text: 'script', type: HtmlTokenType.TagNameStart })
   // Find the content token
   const contentToken = tokens.find((t: Readonly<{ text: string; type: number }>) => t.type === HtmlTokenType.Content && t.text.includes('console'))
   expect(contentToken).toBeDefined()
@@ -165,7 +165,7 @@ test('tokenizeHtml should handle style tag with normal CSS', () => {
 
 test('tokenizeHtml should handle empty style tag', () => {
   const tokens = getTokens('<style></style>')
-  expect(tokens).toEqual([
+  expect(tokens).toStrictEqual([
     { text: '<', type: HtmlTokenType.OpeningAngleBracket },
     { text: 'style', type: HtmlTokenType.TagNameStart },
     { text: '>', type: HtmlTokenType.ClosingAngleBracket },
@@ -180,7 +180,7 @@ test('tokenizeHtml should handle empty style tag', () => {
 
 test('tokenizeHtml should still tokenize normal html correctly', () => {
   const tokens = getTokens('<div>hello</div>')
-  expect(tokens).toEqual([
+  expect(tokens).toStrictEqual([
     { text: '<', type: HtmlTokenType.OpeningAngleBracket },
     { text: 'div', type: HtmlTokenType.TagNameStart },
     { text: '>', type: HtmlTokenType.ClosingAngleBracket },
@@ -199,12 +199,12 @@ the rear pair travels above the far lane. --><div>after</div>`)
   const contentTokens = tokens.filter((token) => token.type === HtmlTokenType.Content)
 
   expect(divStartTokens).toHaveLength(2)
-  expect(contentTokens.map((token) => token.text)).toEqual(['before', 'after'])
+  expect(contentTokens.map((token) => token.text)).toStrictEqual(['before', 'after'])
 })
 
 test('tokenizeHtml should handle single quoted attributes', () => {
   const tokens = getTokens("<div id='greeting' class='message'>hello</div>")
-  expect(tokens).toEqual([
+  expect(tokens).toStrictEqual([
     { text: '<', type: HtmlTokenType.OpeningAngleBracket },
     { text: 'div', type: HtmlTokenType.TagNameStart },
     { text: ' ', type: HtmlTokenType.WhitespaceInsideOpeningTag },
@@ -231,7 +231,7 @@ test('tokenizeHtml should handle single quoted attributes', () => {
 test('tokenizeHtml should handle script between other elements', () => {
   const tokens = getTokens('<div>before</div><script>if (a < b) {}</script><div>after</div>')
   const contentTokens = tokens.filter((t: Readonly<{ text: string; type: number }>) => t.type === HtmlTokenType.Content)
-  expect(contentTokens.map((t: Readonly<{ text: string; type: number }>) => t.text)).toEqual(['before', 'if (a < b) {}', 'after'])
+  expect(contentTokens.map((t: Readonly<{ text: string; type: number }>) => t.text)).toStrictEqual(['before', 'if (a < b) {}', 'after'])
 })
 
 test('tokenizeHtml should handle script with JSX-like content', () => {

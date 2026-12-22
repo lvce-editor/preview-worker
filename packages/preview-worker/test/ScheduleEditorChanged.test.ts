@@ -35,11 +35,11 @@ test('editor change notification completes while the preview is still rendering'
     await started.promise
     const result = await Promise.race([waitForAcknowledgement(), setImmediate('blocked')])
     expect(result).toBe('acknowledged')
-    expect(editorRpc.invocations).toEqual([
+    expect(editorRpc.invocations).toStrictEqual([
       ['Editor.getUri', 77],
       ['Editor.getText', 77],
     ])
-    expect(rendererRpc.invocations).toEqual([['Preview.rerender']])
+    expect(rendererRpc.invocations).toStrictEqual([['Preview.rerender']])
   } finally {
     rendering.resolve()
     await notification
@@ -77,13 +77,13 @@ test('rapid changes during script execution run one latest refresh without overl
       await Promise.resolve(commandMap.handleEditorChanged(77))
     }
     expect(invoke).toHaveBeenCalledTimes(1)
-    expect(rendererRpc.invocations).toEqual([])
+    expect(rendererRpc.invocations).toStrictEqual([])
 
     execution.resolve()
     await setImmediate()
 
-    expect(PreviewStates.get(uid).newState.scripts).toEqual(['draw(100)'])
-    expect(invoke.mock.calls.map(([method]) => method)).toEqual([
+    expect(PreviewStates.get(uid).newState.scripts).toStrictEqual(['draw(100)'])
+    expect(invoke.mock.calls.map(([method]) => method)).toStrictEqual([
       'SandBox.loadContent',
       'SandBox.getSerializedDom',
       'SandBox.loadContent',
@@ -203,8 +203,8 @@ test('a closed editor notification does not warn or block later preview updates'
 
   expect(warn).not.toHaveBeenCalled()
   expect(PreviewStates.get(uid).newState).toBe(state)
-  expect(editorRpc.invocations).toEqual([['Editor.getUri', 77]])
-  expect(rendererRpc.invocations).toEqual([])
+  expect(editorRpc.invocations).toStrictEqual([['Editor.getUri', 77]])
+  expect(rendererRpc.invocations).toStrictEqual([])
 
   commandMap.handleEditorChanged(78)
   await setImmediate()
@@ -239,7 +239,7 @@ test('closing a preview during a refresh does not restore it or render queued ed
     await setImmediate()
     expect(PreviewStates.getKeys()).not.toContain(uid)
     expect(editorRpc.invocations.filter(([method]) => method === 'Editor.getText')).toHaveLength(1)
-    expect(rendererRpc.invocations).toEqual([])
+    expect(rendererRpc.invocations).toStrictEqual([])
   } finally {
     content.resolve('')
     await setImmediate()

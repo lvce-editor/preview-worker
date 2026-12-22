@@ -14,11 +14,11 @@ test('diff2 should return empty array when old and new state are equal', () => {
   PreviewStates.set(uid, state, state)
 
   const result = Diff2.diff2(uid)
-  expect(result).toEqual([])
+  expect(result).toStrictEqual([])
 })
 
 test('diff2 should return empty array when the preview was disposed', () => {
-  expect(Diff2.diff2(1004)).toEqual([])
+  expect(Diff2.diff2(1004)).toStrictEqual([])
 })
 
 test('diff2 should return RenderIncremental for non-css changes', () => {
@@ -38,7 +38,7 @@ test('diff2 should return RenderIncremental for non-css changes', () => {
   PreviewStates.set(uid, oldState, newState)
 
   const result = Diff2.diff2(uid)
-  expect(result).toEqual([DiffType.RenderIncremental])
+  expect(result).toStrictEqual([DiffType.RenderIncremental])
 })
 
 test('diff2 should return RenderIncremental and RenderCss for css changes', () => {
@@ -55,5 +55,5 @@ test('diff2 should return RenderIncremental and RenderCss for css changes', () =
   PreviewStates.set(uid, oldState, newState)
 
   const result = Diff2.diff2(uid)
-  expect(result).toEqual([DiffType.RenderIncremental, DiffType.RenderCss])
+  expect(result).toStrictEqual([DiffType.RenderIncremental, DiffType.RenderCss])
 })

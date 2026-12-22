@@ -24,7 +24,7 @@ test('callAndUpdate should call sandbox method and return same state reference',
   expect(result.parsedDom).toBe(currentParsedDom)
   expect(result.parsedNodesChildNodeCount).toBe(1)
   expect(invoke).toHaveBeenCalledTimes(1)
-  expect(invoke.mock.calls[0]).toEqual(['SandBox.eval', 1, 'abc'])
+  expect(invoke.mock.calls[0]).toStrictEqual(['SandBox.eval', 1, 'abc'])
 })
 
 test('callAndUpdate should pass uid and arguments through to sandbox invoke', async () => {
@@ -48,5 +48,5 @@ test('callAndUpdate should pass uid and arguments through to sandbox invoke', as
   expect(result.parsedDom).toBe(currentParsedDom)
   expect(result.parsedNodesChildNodeCount).toBe(1)
   expect(invoke).toHaveBeenCalledTimes(1)
-  expect(invoke.mock.calls[0]).toEqual(['SandBox.eval', 1])
+  expect(invoke.mock.calls[0]).toStrictEqual(['SandBox.eval', 1])
 })

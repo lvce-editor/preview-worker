@@ -19,8 +19,8 @@ test('handleEditorChanged should not rerender when no preview is open', async ()
 
   await handleEditorChanged()
 
-  expect(editorRpc.invocations).toEqual([])
-  expect(rendererRpc.invocations).toEqual([])
+  expect(editorRpc.invocations).toStrictEqual([])
+  expect(rendererRpc.invocations).toStrictEqual([])
 })
 
 test('handleEditorChanged should ignore an editor closed before its uri is read', async () => {
@@ -39,8 +39,8 @@ test('handleEditorChanged should ignore an editor closed before its uri is read'
 
   await expect(handleEditorChanged(77)).resolves.toBeUndefined()
   expect(PreviewStates.get(uid).newState).toBe(state)
-  expect(editorRpc.invocations).toEqual([['Editor.getUri', 77]])
-  expect(rendererRpc.invocations).toEqual([])
+  expect(editorRpc.invocations).toStrictEqual([['Editor.getUri', 77]])
+  expect(rendererRpc.invocations).toStrictEqual([])
   PreviewStates.dispose(uid)
 })
 
@@ -53,7 +53,7 @@ test('handleEditorChanged should preserve uri lookup failures for an open editor
   })
 
   await expect(handleEditorChanged(77)).rejects.toBe(failure)
-  expect(editorRpc.invocations).toEqual([['Editor.getUri', 77]])
+  expect(editorRpc.invocations).toStrictEqual([['Editor.getUri', 77]])
 })
 
 test('handleEditorChanged should update preview css when linked stylesheet editor changes', async () => {
@@ -90,13 +90,13 @@ test('handleEditorChanged should update preview css when linked stylesheet edito
   await handleEditorChanged(77)
 
   const { newState } = PreviewStates.get(uid)
-  expect(newState.css).toEqual(['#target { color: rgb(0, 0, 255); }'])
+  expect(newState.css).toStrictEqual(['#target { color: rgb(0, 0, 255); }'])
   expect(newState.content).toBe(previousState.content)
-  expect(editorRpc.invocations).toEqual([
+  expect(editorRpc.invocations).toStrictEqual([
     ['Editor.getUri', 77],
     ['Editor.getText', 77],
   ])
-  expect(rendererRpc.invocations).toEqual([['Preview.rerender']])
+  expect(rendererRpc.invocations).toStrictEqual([['Preview.rerender']])
 })
 
 test('handleEditorChanged should match linked stylesheet when editor uri uses file scheme', async () => {
@@ -133,12 +133,12 @@ test('handleEditorChanged should match linked stylesheet when editor uri uses fi
   await handleEditorChanged(78)
 
   const { newState } = PreviewStates.get(uid)
-  expect(newState.css).toEqual(['#target { color: rgb(0, 255, 0); }'])
-  expect(editorRpc.invocations).toEqual([
+  expect(newState.css).toStrictEqual(['#target { color: rgb(0, 255, 0); }'])
+  expect(editorRpc.invocations).toStrictEqual([
     ['Editor.getUri', 78],
     ['Editor.getText', 78],
   ])
-  expect(rendererRpc.invocations).toEqual([['Preview.rerender']])
+  expect(rendererRpc.invocations).toStrictEqual([['Preview.rerender']])
 })
 
 test('handleEditorChanged should reinitialize scripts and use their serialized dom', async () => {
@@ -186,17 +186,17 @@ test('handleEditorChanged should reinitialize scripts and use their serialized d
 
   const { newState } = PreviewStates.get(uid)
   expect(newState.content).toBe(content)
-  expect(newState.scripts).toEqual(['drawTree(10)'])
+  expect(newState.scripts).toStrictEqual(['drawTree(10)'])
   expect(newState.parsedDom).toBe(serializedDom)
-  expect(sandboxInvocations).toEqual([
+  expect(sandboxInvocations).toStrictEqual([
     ['SandBox.loadContent', uid, 640, 480, content, ['drawTree(10)']],
     ['SandBox.getSerializedDom', uid],
   ])
-  expect(editorRpc.invocations).toEqual([
+  expect(editorRpc.invocations).toStrictEqual([
     ['Editor.getUri', 79],
     ['Editor.getText', 79],
   ])
-  expect(rendererRpc.invocations).toEqual([['Preview.rerender']])
+  expect(rendererRpc.invocations).toStrictEqual([['Preview.rerender']])
 })
 
 test('handleEditorChanged should reinitialize scripts when a linked script editor changes', async () => {
@@ -245,15 +245,15 @@ test('handleEditorChanged should reinitialize scripts when a linked script edito
 
   const { newState } = PreviewStates.get(uid)
   expect(newState.content).toBe(content)
-  expect(newState.scripts).toEqual([updatedScript])
+  expect(newState.scripts).toStrictEqual([updatedScript])
   expect(newState.parsedDom).toBe(serializedDom)
-  expect(sandboxInvocations).toEqual([
+  expect(sandboxInvocations).toStrictEqual([
     ['SandBox.loadContent', uid, 640, 480, content, [updatedScript]],
     ['SandBox.getSerializedDom', uid],
   ])
-  expect(editorRpc.invocations).toEqual([
+  expect(editorRpc.invocations).toStrictEqual([
     ['Editor.getUri', 80],
     ['Editor.getText', 80],
   ])
-  expect(rendererRpc.invocations).toEqual([['Preview.rerender']])
+  expect(rendererRpc.invocations).toStrictEqual([['Preview.rerender']])
 })

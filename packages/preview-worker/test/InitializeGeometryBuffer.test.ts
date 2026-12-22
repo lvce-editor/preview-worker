@@ -18,5 +18,5 @@ test('initializeGeometryBuffer should create a geometry buffer and send it to th
   expect(result.geometryBuffer).not.toBeNull()
   expect(result.geometryBuffer?.byteLength).toBeGreaterThan(0)
   expect(invoke).toHaveBeenCalledTimes(1)
-  expect(invoke.mock.calls[0]).toEqual(['SandBox.setGeometryBuffer', 7, result.geometryBuffer])
+  expect(invoke.mock.calls[0]).toStrictEqual(['SandBox.setGeometryBuffer', 7, result.geometryBuffer])
 })

@@ -44,7 +44,7 @@ test('execute should call the registered listener with arguments', () => {
   testState.calledWith = []
   const id = Listener.register(argsListener)
   Listener.execute(id, 'arg1', 'arg2', 123)
-  expect(testState.calledWith).toEqual(['arg1', 'arg2', 123])
+  expect(testState.calledWith).toStrictEqual(['arg1', 'arg2', 123])
 })
 
 const resultListener = (): string => {
@@ -130,5 +130,5 @@ test('execute should pass multiple arguments correctly', () => {
   testState.receivedArgs = []
   const id = Listener.register(multiArgListener)
   Listener.execute(id, 'hello', 42, true)
-  expect(testState.receivedArgs).toEqual(['hello', 42, true])
+  expect(testState.receivedArgs).toStrictEqual(['hello', 42, true])
 })
