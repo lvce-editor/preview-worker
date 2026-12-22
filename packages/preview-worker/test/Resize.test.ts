@@ -18,6 +18,6 @@ test('resize forwards viewport dimensions to the preview sandbox', async () => {
 
   const result = await resize(state, dimensions)
 
-  expect(invocations).toEqual([['SandBox.resize', 12, dimensions]])
+  expect(invocations).toStrictEqual([['SandBox.resize', 12, dimensions]])
   expect(result).toMatchObject(dimensions)
 })

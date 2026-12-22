@@ -15,7 +15,7 @@ test('loadStyleSheetsWithEditorOverride should use current css for style element
     '',
   )
 
-  expect(result).toEqual(['#a { color: green; }', '#b { color: blue; }'])
+  expect(result).toStrictEqual(['#a { color: green; }', '#b { color: blue; }'])
 })
 
 test('loadStyleSheetsWithEditorOverride should skip link entries without href', async () => {
@@ -29,7 +29,7 @@ test('loadStyleSheetsWithEditorOverride should skip link entries without href', 
     '',
   )
 
-  expect(result).toEqual([])
+  expect(result).toStrictEqual([])
 })
 
 test('loadStyleSheetsWithEditorOverride should skip unresolved stylesheet uris', async () => {
@@ -43,7 +43,7 @@ test('loadStyleSheetsWithEditorOverride should skip unresolved stylesheet uris',
     '',
   )
 
-  expect(result).toEqual([])
+  expect(result).toStrictEqual([])
 })
 
 test('loadStyleSheetsWithEditorOverride should keep existing css for non-overridden linked stylesheets', async () => {
@@ -57,5 +57,5 @@ test('loadStyleSheetsWithEditorOverride should keep existing css for non-overrid
     '#override { color: purple; }',
   )
 
-  expect(result).toEqual(['#cached { display: block; }'])
+  expect(result).toStrictEqual(['#cached { display: block; }'])
 })

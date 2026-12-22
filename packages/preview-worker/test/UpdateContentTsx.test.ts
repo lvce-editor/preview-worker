@@ -55,7 +55,7 @@ test.skip('updateContent should execute tsx content in sandbox with react and ba
 
     const result = await updateContent(state, '/tmp/Component.tsx')
 
-    expect(rpc.invocations).toEqual([['FileSystem.readFile', '/tmp/Component.tsx']])
+    expect(rpc.invocations).toStrictEqual([['FileSystem.readFile', '/tmp/Component.tsx']])
     expect(invocations).toHaveLength(2)
     expect(invocations[0][0]).toBe('SandBox.loadContent')
     expect(invocations[0][1]).toBe(7)
@@ -63,13 +63,13 @@ test.skip('updateContent should execute tsx content in sandbox with react and ba
     expect(invocations[0][3]).toBe(480)
     expect(invocations[0][4]).toBe('<!doctype html><html><head></head><body><div id="root"></div></body></html>')
     expect(invocations[0][5]).toHaveLength(1)
-    expect(invocations[1]).toEqual(['SandBox.getSerializedDom', 7])
+    expect(invocations[1]).toStrictEqual(['SandBox.getSerializedDom', 7])
     expect(fetchMock).toHaveBeenCalledTimes(1)
     expect(result.content).toBe('export const Component = () => React.createElement("div", null, "Hello")')
-    expect(result.css).toEqual([])
+    expect(result.css).toStrictEqual([])
     expect(result.errorMessage).toBe('')
     expect(result.scripts).toHaveLength(1)
-    expect(result.styleSheets).toEqual([])
+    expect(result.styleSheets).toStrictEqual([])
   } finally {
     fetchSpy.mockRestore()
     if (originalCaches) {

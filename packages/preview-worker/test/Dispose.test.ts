@@ -35,11 +35,11 @@ test('dispose removes the preview and stops rerenders after it is closed', async
   expect(PreviewStates.getKeys()).not.toContain(uid)
   expect(state.sandboxRpc.invoke).toHaveBeenCalledWith('SandBox.dispose', uid)
   expect(disposeSandbox).toHaveBeenCalledTimes(1)
-  expect(editorRpc.invocations).toEqual([
+  expect(editorRpc.invocations).toStrictEqual([
     ['Listener.unregister', 1, 9112],
     ['Editor.getUri', 77],
   ])
-  expect(rendererRpc.invocations).toEqual([])
+  expect(rendererRpc.invocations).toStrictEqual([])
 })
 
 test('dispose keeps the editor change listener while another preview is open', async () => {
@@ -66,7 +66,7 @@ test('dispose keeps the editor change listener while another preview is open', a
 
   expect(PreviewStates.getKeys()).not.toContain(firstUid)
   expect(PreviewStates.getKeys()).toContain(secondUid)
-  expect(editorRpc.invocations).toEqual([])
+  expect(editorRpc.invocations).toStrictEqual([])
 
   await dispose(secondUid)
 })
@@ -96,12 +96,12 @@ test('an editor update in flight does not restore or rerender a disposed preview
   await handleEditorChanged(77)
 
   expect(PreviewStates.getKeys()).not.toContain(uid)
-  expect(editorRpc.invocations).toEqual([
+  expect(editorRpc.invocations).toStrictEqual([
     ['Editor.getUri', 77],
     ['Editor.getText', 77],
     ['Listener.unregister', 1, 9112],
   ])
-  expect(rendererRpc.invocations).toEqual([])
+  expect(rendererRpc.invocations).toStrictEqual([])
 })
 
 test('sandbox resources are disposed before the port closes even when cleanup fails', async () => {
@@ -123,7 +123,7 @@ test('sandbox resources are disposed before the port closes even when cleanup fa
   PreviewStates.set(uid, state, state)
   using editorRpc = EditorWorker.registerMockRpc({ 'Listener.unregister': () => {} })
   await expect(dispose(uid)).rejects.toThrow('cleanup failed')
-  expect(order).toEqual(['cleanup', 'close'])
-  expect(editorRpc.invocations).toEqual([['Listener.unregister', 1, 9112]])
+  expect(order).toStrictEqual(['cleanup', 'close'])
+  expect(editorRpc.invocations).toStrictEqual([['Listener.unregister', 1, 9112]])
   expect(PreviewStates.getKeys()).not.toContain(uid)
 })

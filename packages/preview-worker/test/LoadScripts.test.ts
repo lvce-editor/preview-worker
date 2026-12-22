@@ -38,7 +38,7 @@ test('loadScripts should load content in sandbox and update dom from serialized 
   const scripts = ['console.log(1)']
   const result = await LoadScripts.loadScripts(state, content, css, scripts)
 
-  expect(invocations).toEqual([
+  expect(invocations).toStrictEqual([
     ['SandBox.loadContent', 7, 640, 480, content, scripts],
     ['SandBox.getSerializedDom', 7],
   ])
@@ -74,5 +74,5 @@ test('loadScripts should preserve parsed and script-created css', async () => {
     ['document.head.append(document.createElement("style"))'],
   )
 
-  expect(result.css).toEqual(['.script-created { color: blue; }', '.parsed { color: red; }'])
+  expect(result.css).toStrictEqual(['.script-created { color: blue; }', '.parsed { color: red; }'])
 })

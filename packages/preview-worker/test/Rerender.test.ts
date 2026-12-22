@@ -48,7 +48,7 @@ test.skip('rerender should return a new parsedDom array reference', async () => 
   // parsedDom should be a different array reference
   expect(result.parsedDom).not.toBe(state.parsedDom)
   // But should have the same content
-  expect(result.parsedDom).toEqual(state.parsedDom)
+  expect(result.parsedDom).toStrictEqual(state.parsedDom)
 })
 
 test.skip('rerender should preserve all state properties', async () => {
@@ -93,7 +93,7 @@ test.skip('rerender should handle empty parsedDom', async () => {
   const result = await rerender(state)
 
   expect(result.parsedDom).not.toBe(state.parsedDom)
-  expect(result.parsedDom).toEqual([])
+  expect(result.parsedDom).toStrictEqual([])
 })
 
 test.skip('rerender should create shallow copy of parsedDom elements', async () => {
@@ -130,7 +130,7 @@ test.skip('rerender should fetch potentially updated dom from sandbox when javas
   const result = await rerender(state)
 
   expect(result.parsedDom).toBe(serialized.dom)
-  expect(result.css).toEqual(serialized.css)
+  expect(result.css).toStrictEqual(serialized.css)
   expect(result.parsedNodesChildNodeCount).toBe(1)
 })
 
@@ -161,6 +161,6 @@ test('rerender should preserve linked stylesheet css when sandbox serialization 
   const result = await rerender(state)
 
   expect(result.parsedDom).toBe(serialized.dom)
-  expect(result.css).toEqual(['#overlay.hidden { opacity: 0; }', '.app-shell { display: flex; }'])
+  expect(result.css).toStrictEqual(['#overlay.hidden { opacity: 0; }', '.app-shell { display: flex; }'])
   expect(result.parsedNodesChildNodeCount).toBe(1)
 })

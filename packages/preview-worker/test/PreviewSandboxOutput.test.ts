@@ -9,7 +9,7 @@ test('logWarning forwards diagnostics to the renderer worker', async () => {
 
   await logWarning('preview warning')
 
-  expect(rpc.invocations).toEqual([['Preview.logWarning', 'preview warning']])
+  expect(rpc.invocations).toStrictEqual([['Preview.logWarning', 'preview warning']])
 })
 
 test('clearOutput forwards to the renderer worker', async () => {
@@ -19,5 +19,5 @@ test('clearOutput forwards to the renderer worker', async () => {
 
   await clearOutput()
 
-  expect(rpc.invocations).toEqual([['Preview.clearOutput']])
+  expect(rpc.invocations).toStrictEqual([['Preview.clearOutput']])
 })

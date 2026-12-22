@@ -118,7 +118,7 @@ test('handleFileEdited should execute scripts once through the supported sandbox
 
   await handleFileEdited(state)
 
-  expect(invocations).toEqual([
+  expect(invocations).toStrictEqual([
     ['SandBox.loadContent', 91, 640, 480, content, ['document.getElementById("status").textContent = "updated"']],
     ['SandBox.getSerializedDom', 91],
   ])

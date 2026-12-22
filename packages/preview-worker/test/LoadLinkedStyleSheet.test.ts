@@ -14,7 +14,7 @@ test('loadLinkedStyleSheet should read local relative stylesheet', async () => {
 
   const result = await LoadLinkedStyleSheet.loadLinkedStyleSheet('/tmp/index.html', './app.css')
   expect(result).toBe('body { color: red; }')
-  expect(mockRpc.invocations).toEqual([['FileSystem.readFile', '/tmp/app.css']])
+  expect(mockRpc.invocations).toStrictEqual([['FileSystem.readFile', '/tmp/app.css']])
 })
 
 test('loadLinkedStyleSheet should return empty for external http href', async () => {
@@ -26,5 +26,5 @@ test('loadLinkedStyleSheet should return empty for external http href', async ()
 
   const result = await LoadLinkedStyleSheet.loadLinkedStyleSheet('/tmp/index.html', 'https://example.com/app.css')
   expect(result).toBe('')
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })

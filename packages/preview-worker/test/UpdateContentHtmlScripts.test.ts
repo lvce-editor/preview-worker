@@ -60,9 +60,9 @@ test('updateContent should load external script src and execute scripts in order
 
     const result = await updateContent(state, '/tmp/index.html')
 
-    expect(rpc.invocations).toEqual([['FileSystem.readFile', '/tmp/index.html']])
+    expect(rpc.invocations).toStrictEqual([['FileSystem.readFile', '/tmp/index.html']])
     expect(fetchMock).toHaveBeenCalledTimes(1)
-    expect(fetchMock.mock.calls[0]).toEqual(['https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js'])
+    expect(fetchMock.mock.calls[0]).toStrictEqual(['https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js'])
     expect(invocations).toHaveLength(2)
     expect(invocations[0][0]).toBe('SandBox.loadContent')
     expect(invocations[0][1]).toBe(7)
@@ -71,9 +71,9 @@ test('updateContent should load external script src and execute scripts in order
     expect(invocations[0][4]).toBe(
       '<script src="https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js"></script><script>new THREE.Scene()</script>',
     )
-    expect(invocations[0][5]).toEqual(['globalThis.THREE = { Scene: function Scene() {} }', 'new THREE.Scene()'])
-    expect(invocations[1]).toEqual(['SandBox.getSerializedDom', 7])
-    expect(result.scripts).toEqual(['globalThis.THREE = { Scene: function Scene() {} }', 'new THREE.Scene()'])
+    expect(invocations[0][5]).toStrictEqual(['globalThis.THREE = { Scene: function Scene() {} }', 'new THREE.Scene()'])
+    expect(invocations[1]).toStrictEqual(['SandBox.getSerializedDom', 7])
+    expect(result.scripts).toStrictEqual(['globalThis.THREE = { Scene: function Scene() {} }', 'new THREE.Scene()'])
   } finally {
     fetchSpy.mockRestore()
   }

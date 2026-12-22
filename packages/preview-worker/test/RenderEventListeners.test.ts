@@ -4,7 +4,7 @@ import * as RenderEventListeners from '../src/parts/RenderEventListeners/RenderE
 
 test('renderEventListeners should return the expected event listeners', () => {
   const result = RenderEventListeners.renderEventListeners()
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     {
       capture: true,
       name: DomEventListenersFunctions.HandleChange,

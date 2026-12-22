@@ -41,7 +41,6 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator }) => {
   await expect(output).toHaveText('No key pressed')
 
   // act
-  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Preview.handleKeyDown', '0', 'a', 65)
 
   // assert

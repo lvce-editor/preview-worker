@@ -400,7 +400,7 @@ test.each([
     name: 'parseHtml should handle title with multiple words',
   },
 ] as const)('$name', ({ args, expected }) => {
-  expect(parseHtmlDom(args[0], args[1])).toEqual(expected)
+  expect(parseHtmlDom(args[0], args[1])).toStrictEqual(expected)
 })
 
 test('parseHtml should preserve inline SVG elements and attributes', () => {
@@ -409,7 +409,7 @@ test('parseHtml should preserve inline SVG elements and attributes', () => {
     [],
   )
 
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     { childCount: 4, type: VirtualDomElements.Svg, viewBox: '0 0 100 100' },
     { childCount: 0, height: '40', type: VirtualDomElements.Rect, width: '30', x: '1', y: '2' },
     { childCount: 0, points: '0,0 10,0 5,10', type: VirtualDomElements.Polygon },
@@ -424,7 +424,7 @@ test('parseHtml should preserve em and i elements, nesting, text and attributes'
     ['id', 'class'],
   )
 
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     { childCount: 3, className: 'copy', id: 'parent', type: VirtualDomElements.P },
     text('before '),
     { childCount: 2, className: 'em', id: 'emphasis', type: VirtualDomElements.Em },
@@ -444,7 +444,7 @@ test.each([
 ] as const)('$name', ({ value, value2 }) => {
   const expectedArray = [{ childCount: 0, inputType: value, type: VirtualDomElements.Input }]
   const result = parseHtmlDom(value2, ['type'])
-  expect(result).toEqual(expectedArray)
+  expect(result).toStrictEqual(expectedArray)
 })
 
 // Element-specific tests
@@ -459,7 +459,7 @@ test('parseHtml should ignore attributes not in allowedAttributes', () => {
   const expectedArray = [{ childCount: 0, 'data-valid': 'yes', type: VirtualDomElements.Div }]
   const allowedAttributes = ['data-valid']
   const result = parseHtmlDom('<div data-valid="yes" data-invalid="no"></div>', allowedAttributes)
-  expect(result).toEqual(expectedArray)
+  expect(result).toStrictEqual(expectedArray)
 })
 
 // Complex real-world examples
@@ -479,7 +479,7 @@ test('parseHtml should parse full card structure', () => {
     { childCount: 0, text: 'Action', type: VirtualDomElements.Text },
   ]
   const result = parseHtmlDom(html, ['class'])
-  expect(result).toEqual(expectedArray)
+  expect(result).toStrictEqual(expectedArray)
 })
 
 test('parseHtml should parse navigation menu', () => {
@@ -499,7 +499,7 @@ test('parseHtml should parse navigation menu', () => {
     { childCount: 0, text: 'Contact', type: VirtualDomElements.Text },
   ]
   const result = parseHtmlDom(html, ['class', 'href', 'target', 'rel'])
-  expect(result).toEqual(expectedArray)
+  expect(result).toStrictEqual(expectedArray)
 })
 
 test('parseHtml should parse article with metadata', () => {
@@ -517,7 +517,7 @@ test('parseHtml should parse article with metadata', () => {
     { childCount: 0, text: 'Article content goes here.', type: VirtualDomElements.Text },
   ]
   const result = parseHtmlDom(html, ['class', 'data-id'])
-  expect(result).toEqual(expectedArray)
+  expect(result).toStrictEqual(expectedArray)
 })
 
 test('parseHtml should handle void elements correctly', () => {
@@ -538,12 +538,12 @@ test('parseHtml should handle void elements correctly', () => {
   for (const [elem, expectedType] of testCases) {
     const result = parseHtmlDom(elem, [])
     const expectedArray = [{ childCount: 0, type: expectedType }]
-    expect(result).toEqual(expectedArray)
+    expect(result).toStrictEqual(expectedArray)
   }
 
   // meta tag is now skipped
   const metaResult = parseHtmlDom('<meta>', [])
-  expect(metaResult).toEqual([])
+  expect(metaResult).toStrictEqual([])
 })
 
 test('parseHtml should handle semantic HTML5 elements', () => {
@@ -561,14 +561,14 @@ test('parseHtml should handle semantic HTML5 elements', () => {
     { childCount: 0, text: 'Meta', type: VirtualDomElements.Text },
   ]
   const result = parseHtmlDom(html, [])
-  expect(result).toEqual(expectedArray)
+  expect(result).toStrictEqual(expectedArray)
 })
 
 test('parseHtml should handle very long attribute values', () => {
   const longValue = 'x'.repeat(1000)
   const expectedArray = [{ childCount: 0, 'data-long': longValue, type: VirtualDomElements.Div }]
   const result = parseHtmlDom(`<div data-long="${longValue}"></div>`, ['data-long'])
-  expect(result).toEqual(expectedArray)
+  expect(result).toStrictEqual(expectedArray)
 })
 
 test('parseHtml should handle many siblings', () => {
@@ -580,7 +580,7 @@ test('parseHtml should handle many siblings', () => {
     expectedArray.push({ childCount: 0, text: `Item ${i}`, type: VirtualDomElements.Text })
   }
   const result = parseHtmlDom(html, [])
-  expect(result).toEqual(expectedArray)
+  expect(result).toStrictEqual(expectedArray)
 })
 
 test('parseHtml should handle deeply nested structure', () => {
@@ -597,7 +597,7 @@ test('parseHtml should handle deeply nested structure', () => {
   }
   html += '</div>'
   const result = parseHtmlDom(html, [])
-  expect(result).toEqual(expectedArrayItems)
+  expect(result).toStrictEqual(expectedArrayItems)
 })
 
 // Tests for skipped tags (html, head, meta, title)
@@ -606,27 +606,27 @@ test('parseHtml should skip head tag but process children', () => {
   // style tag is captured as CSS and not rendered, so head/style produce no DOM output
   const expectedArray: unknown[] = []
   const result = parseHtmlDom('<head><style></style></head>', [])
-  expect(result).toEqual(expectedArray)
+  expect(result).toStrictEqual(expectedArray)
 })
 
 test('parseHtml should skip head tag and process style inside', () => {
   // style tag is captured as CSS and not rendered, only div with Body renders
   const expectedArray = [{ childCount: 1, type: VirtualDomElements.Div }, text('Body')]
   const result = parseHtmlDom('<head><style></style></head><div>Body</div>', [])
-  expect(result).toEqual(expectedArray)
+  expect(result).toStrictEqual(expectedArray)
 })
 
 test('parseHtml should skip html and head tags with style and body', () => {
   // style is captured as CSS and the body is represented by a virtual div with a Body class
   const expectedArray = [{ childCount: 1, className: 'Body', type: VirtualDomElements.Div }, text('Hello')]
   const result = parseHtmlDom('<html><head><style></style></head><body>Hello</body></html>', [])
-  expect(result).toEqual(expectedArray)
+  expect(result).toStrictEqual(expectedArray)
 })
 
 test('parseHtml should return a decoded, normalized title without rendering it', () => {
   const result = parseHtml('<title>  &lt;my &amp; favorite&gt;  </title><div>Content</div>')
   expect(result.title).toBe('<my & favorite>')
-  expect(result.dom).toEqual([{ childCount: 1, type: VirtualDomElements.Div }, text('Content')])
+  expect(result.dom).toStrictEqual([{ childCount: 1, type: VirtualDomElements.Div }, text('Content')])
 })
 
 test('parseHtml should return an empty title when it is missing or empty', () => {
@@ -641,49 +641,49 @@ test('parseHtml should handle multiple meta tags', () => {
     'name',
     'content',
   ])
-  expect(result).toEqual(expectedArray)
+  expect(result).toStrictEqual(expectedArray)
 })
 
 test('parseHtml should handle DOCTYPE with html and head tags', () => {
   // style is captured as CSS and not rendered, only div with Content renders
   const expectedArray = [{ childCount: 1, type: VirtualDomElements.Div }, text('Content')]
   const result = parseHtmlDom('<!DOCTYPE html><html><head><style></style></head><div>Content</div></html>', [])
-  expect(result).toEqual(expectedArray)
+  expect(result).toStrictEqual(expectedArray)
 })
 
 test('parseHtml should capture script in head as js content', () => {
   // script tag content is now captured as JavaScript, not rendered as DOM
   const expectedArray: unknown[] = []
   const result = parseHtmlDom('<head><script></script></head>', [])
-  expect(result).toEqual(expectedArray)
+  expect(result).toStrictEqual(expectedArray)
 })
 
 test('parseHtml should capture stylesheet links and skip rendering link tags', () => {
   const html = '<head><link rel="stylesheet" href="./app.css"></head><div>Content</div>'
   const result = parseHtml(html)
 
-  expect(result.stylesheets).toEqual(['./app.css'])
-  expect(result.styleSheets).toEqual([{ href: './app.css', type: 'link' }])
-  expect(result.dom).toEqual([{ childCount: 1, type: VirtualDomElements.Div }, text('Content')])
+  expect(result.stylesheets).toStrictEqual(['./app.css'])
+  expect(result.styleSheets).toStrictEqual([{ href: './app.css', type: 'link' }])
+  expect(result.dom).toStrictEqual([{ childCount: 1, type: VirtualDomElements.Div }, text('Content')])
 })
 
 test('parseHtml should ignore non-stylesheet links', () => {
   const html = '<head><link rel="icon" href="./favicon.ico"></head><div>Content</div>'
   const result = parseHtml(html)
 
-  expect(result.stylesheets).toEqual([])
-  expect(result.dom).toEqual([{ childCount: 1, type: VirtualDomElements.Div }, text('Content')])
+  expect(result.stylesheets).toStrictEqual([])
+  expect(result.dom).toStrictEqual([{ childCount: 1, type: VirtualDomElements.Div }, text('Content')])
 })
 
 test('parseHtml should capture styles and links in source order', () => {
   const html = '<head><style>#a{color:blue;}</style><link rel="stylesheet" href="./app.css"><style>#a{color:green;}</style></head>'
   const result = parseHtml(html)
 
-  expect(result.styleSheets).toEqual([
+  expect(result.styleSheets).toStrictEqual([
     { content: '#a{color:blue;}', type: 'style' },
     { href: './app.css', type: 'link' },
     { content: '#a{color:green;}', type: 'style' },
   ])
-  expect(result.css).toEqual(['#a{color:blue;}', '#a{color:green;}'])
-  expect(result.stylesheets).toEqual(['./app.css'])
+  expect(result.css).toStrictEqual(['#a{color:blue;}', '#a{color:green;}'])
+  expect(result.stylesheets).toStrictEqual(['./app.css'])
 })

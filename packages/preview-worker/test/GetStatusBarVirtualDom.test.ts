@@ -71,5 +71,5 @@ test('getPreviewDom should return consistent results', () => {
   const state = createDefaultState()
   const result1 = GetStatusBarVirtualDom.getPreviewDom(state)
   const result2 = GetStatusBarVirtualDom.getPreviewDom(state)
-  expect(result1).toEqual(result2)
+  expect(result1).toStrictEqual(result2)
 })
